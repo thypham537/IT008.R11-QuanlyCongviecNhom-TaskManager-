@@ -4,6 +4,8 @@
              xmlns:local="clr-namespace:QuanlyCongviecNhom"
              xmlns:helpers="clr-namespace:QuanlyCongviecNhom.Helpers"
              xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+             xmlns:vm="clr-namespace:QuanlyCongviecNhom.ViewModels"
+xmlns:views="clr-namespace:QuanlyCongviecNhom.Views"
              StartupUri="Views/LoginWindow.xaml">
     <Application.Resources>
         <ResourceDictionary>
@@ -14,11 +16,16 @@
                 <ResourceDictionary Source="Resources/Fonts.xaml"/>
                 <ResourceDictionary Source="Resources/Styles.xaml"/>
             </ResourceDictionary.MergedDictionaries>
-
             <!-- Các Converter dùng chung cho toàn bộ ứng dụng -->
+            
             <helpers:BoolToVisibilityConverter x:Key="BoolToVisibilityConverter" />
             <helpers:StatusToColorConverter x:Key="StatusToColorConverter" />
             <helpers:DateToStringConverter x:Key="DateToStringConverter" />
+            <!-- Ánh xạ ViewModel sang View -->
+            <DataTemplate DataType="{x:Type vm:ProfileViewModel}">
+                <views:ProfileView />
+            </DataTemplate>
         </ResourceDictionary>
     </Application.Resources>
+    
 </Application>

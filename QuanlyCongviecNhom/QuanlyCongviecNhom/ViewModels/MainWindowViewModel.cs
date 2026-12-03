@@ -11,16 +11,22 @@ namespace QuanlyCongviecNhom.ViewModels
 {
     public class MainWindowViewModel : BaseViewModel
     {
+        
         private BaseViewModel? _currentView;
         public BaseViewModel? CurrentView
         {
             get => _currentView;
             set => SetProperty(ref _currentView, value);
         }
-
-        // Thông tin người dùng hiển thị dưới gốc phải
-        public string CurrentUserName { get; set; } = "Tên của tài khoản";
-        public string CurrentUserRole { get; set; } = "Thành viên";
+        private bool _isSidebarVisible = true;
+        public bool IsSidebarVisible
+        {
+            get => _isSidebarVisible;
+            set { _isSidebarVisible = value; OnPropertyChanged(); }
+        }
+        // Thông tin người dùng hiển thị dưới góc trái
+        public string CurrentUserName => Services.UserSession.CurrentUser?.HovaTen ?? "Tên của tài khoản";
+        public string CurrentUserRole => Services.UserSession.CurrentUser?.Nhiemvu ?? "Thành viên";
         public string UserAvatarLetter => string.IsNullOrEmpty(CurrentUserName) ? "U" : CurrentUserName.Substring(0, 1).ToUpper();
 
         // Các lệnh chuyển màn hình
@@ -28,15 +34,20 @@ namespace QuanlyCongviecNhom.ViewModels
         public ICommand NavigateTaskBoardCommand { get; }
         public ICommand NavigateCalendarCommand { get; }
         public ICommand LogoutCommand { get; }
+        public ICommand NavigateProfileCommand { get; }
+
         public MainWindowViewModel()
         {
             // Khởi tạo các Command
-            NavigateProjectsCommand = new RelayCommand(_ => CurrentView = new ProjectListViewModel());
-            NavigateTaskBoardCommand = new RelayCommand(_ => CurrentView = new TaskBoardViewModel());
-            NavigateCalendarCommand = new RelayCommand(_ => CurrentView = new CalendarViewModel());
+            NavigateProjectsCommand = new RelayCommand(_ => { IsSidebarVisible = true; CurrentView = new ProjectListViewModel(); });
+            NavigateTaskBoardCommand = new RelayCommand(_ => { IsSidebarVisible = true; CurrentView = new TaskBoardViewModel(); });
+            NavigateCalendarCommand = new RelayCommand(_ => { IsSidebarVisible = true; CurrentView = new CalendarViewModel(); });
+            NavigateProfileCommand = new RelayCommand(_ => { IsSidebarVisible = false; CurrentView = new ProfileViewModel(); });
             LogoutCommand = new RelayCommand(_ => ExecuteLogout());
             // Mặc định khi mở app sẽ vào màn hình Danh sách Project đầu tiên
             CurrentView = new ProjectListViewModel();
+
+            NavigateProfileCommand = new RelayCommand(_ => CurrentView = new ProfileViewModel());
         }
         private void ExecuteLogout()
         {

@@ -48,14 +48,15 @@
     <!-- BỐ CỤC CHÍNH 2 CỘT -->
     <Grid>
         <Grid.ColumnDefinitions>
-            <!-- Cột trái: Sidebar (Cố định 250px) -->
-            <ColumnDefinition Width="250"/>
-            <!-- Cột phải: Content chính (Co giãn tự do) -->
+            <ColumnDefinition Width="Auto"/>
             <ColumnDefinition Width="*"/>
         </Grid.ColumnDefinitions>
 
-        <!-- ==================== CỘT TRÁI: SIDEBAR NAVY ==================== -->
-        <Border Grid.Column="0" Background="{DynamicResource BrushSidebarBg}">
+        <!-- ==================== CỘT 1: SIDEBAR MENU ==================== -->
+        <Border Grid.Column="0"
+            Width="250"
+            Background="{DynamicResource BrushSidebarBg}"
+            Visibility="{Binding IsSidebarVisible, Converter={StaticResource BoolToVisibilityConverter}}">
             <Grid Margin="16,20,16,20">
                 <Grid.RowDefinitions>
                     <!-- Header: Logo + Tên App -->
@@ -124,16 +125,19 @@
                         </Grid.ColumnDefinitions>
 
                         <!-- Avatar tròn -->
-                        <Border Grid.Column="0" Width="36" Height="36" CornerRadius="18" Background="#DCEAFF" Margin="0,0,10,0">
+                        <Border Grid.Column="0" Width="36" Height="36" CornerRadius="18" Background="#DCEAFF" Margin="0,0,10,0"
+                           Cursor="Hand" MouseLeftButtonUp="OpenProfile_Click">
                             <TextBlock Text="{Binding UserAvatarLetter}" FontWeight="Bold" FontSize="14" Foreground="#2861B3" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
 
                         <!-- Tên & Chức vụ -->
-                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center"
+                             Background="Transparent" Cursor="Hand"
+                             ToolTip="Xem hồ sơ cá nhân"
+                             MouseLeftButtonUp="OpenProfile_Click">
                             <TextBlock Text="{Binding CurrentUserName}" FontWeight="SemiBold" Foreground="White" FontSize="13"/>
                             <TextBlock Text="{Binding CurrentUserRole}" FontSize="11" Foreground="{DynamicResource BrushSidebarText}"/>
                         </StackPanel>
-
                         <!-- Nút Đăng xuất -->
                         <Button Grid.Column="2" 
                                 Command="{Binding LogoutCommand}"
