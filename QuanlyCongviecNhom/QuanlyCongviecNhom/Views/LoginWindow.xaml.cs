@@ -12,8 +12,8 @@ namespace QuanlyCongviecNhom.Views
 
         private void OpenRegister_Click(object sender, MouseButtonEventArgs e)
         {
-            //var registerWindow = new RegisterWindow();
-           // registerWindow.ShowDialog();
+            var registerWindow = new RegisterWindow();
+            registerWindow.ShowDialog();
         }
     }
 }

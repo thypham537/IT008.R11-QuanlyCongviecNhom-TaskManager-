@@ -1,9 +1,10 @@
-﻿using System;
+﻿using QuanlyCongviecNhom.Helpers;
+using QuanlyCongviecNhom.Services;
+using System;
 using System.Collections.Generic;
 using System.Text;
+using System.Windows;
 using System.Windows.Input;
-using QuanlyCongviecNhom.Helpers;
-using QuanlyCongviecNhom.Services;
 
 
 namespace QuanlyCongviecNhom.ViewModels
@@ -39,8 +40,27 @@ namespace QuanlyCongviecNhom.ViewModels
         }
         private void ExecuteLogout()
         {
-            // Xử lý đăng xuất (ví dụ: mở lại LoginWindow và đóng MainWindow)
-            System.Windows.MessageBox.Show("Đăng xuất thành công!", "Thông báo");
+            // 1. Hiện hộp thoại hỏi xác nhận trước khi thoát
+            var result = MessageBox.Show(
+                "Bạn có chắc chắn muốn đăng xuất khỏi tài khoản này không?",
+                "Xác nhận đăng xuất",
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Question);
+
+            // 2. Nếu người dùng chọn "No" (Không), dừng hàm lại và giữ nguyên màn hình hiện tại
+            if (result != MessageBoxResult.Yes)
+            {
+                return;
+            }
+
+            // 3. Nếu chọn "Yes", tiến hành xóa phiên đăng nhập và quay về màn hình Login
+            Services.UserSession.Clear();
+
+            var loginWindow = new Views.LoginWindow();
+            loginWindow.Show();
+
+            Application.Current.Windows.OfType<Window>()
+                .FirstOrDefault(w => w is MainWindow)?.Close();
         }
     }
 }

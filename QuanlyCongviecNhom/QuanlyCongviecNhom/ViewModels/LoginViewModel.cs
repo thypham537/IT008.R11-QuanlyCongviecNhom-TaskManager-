@@ -10,14 +10,14 @@ namespace QuanlyCongviecNhom.ViewModels
 {
     public class LoginViewModel : BaseViewModel
     {
-        private string _usernameOrEmail;
+        private string _usernameOrEmail = string.Empty;
         public string UsernameOrEmail
         {
             get => _usernameOrEmail;
             set { _usernameOrEmail = value; OnPropertyChanged(); }
         }
 
-        private string _errorMessage;
+        private string _errorMessage = string.Empty;
         public string ErrorMessage
         {
             get => _errorMessage;
@@ -31,7 +31,7 @@ namespace QuanlyCongviecNhom.ViewModels
             LoginCommand = new RelayCommand(ExecuteLogin);
         }
 
-        private void ExecuteLogin(object parameter)
+        private void ExecuteLogin(object? parameter)
         {
             var passwordBox = parameter as PasswordBox;
             string password = passwordBox?.Password ?? string.Empty;
