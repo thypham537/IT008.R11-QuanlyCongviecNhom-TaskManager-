@@ -25,6 +25,9 @@ xmlns:views="clr-namespace:QuanlyCongviecNhom.Views"
             <DataTemplate DataType="{x:Type vm:ProfileViewModel}">
                 <views:ProfileView />
             </DataTemplate>
+            <DataTemplate DataType="{x:Type vm:UserManagementViewModel}">
+                <views:UserManagementView />
+            </DataTemplate>
         </ResourceDictionary>
     </Application.Resources>
     
