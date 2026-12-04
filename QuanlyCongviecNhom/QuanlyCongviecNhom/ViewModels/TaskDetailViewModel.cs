@@ -130,10 +130,28 @@ namespace QuanlyCongviecNhom.ViewModels
             {
                 if (!IsEditMode)
                 {
+                    // Kiểm tra ProjectID có tồn tại trong DB chưa, nếu chưa thì lấy Project đầu tiên (hoặc tạo mới)
+                    int validProjectId = _projectId;
+                    if (!_context.Projects.Any(p => p.ProjectID == validProjectId))
+                    {
+                        var firstProject = _context.Projects.FirstOrDefault();
+                        if (firstProject == null)
+                        {
+                            firstProject = new Project
+                            {
+                                TenProject = "Dự án mặc định",
+                                Ngaybatdau = DateTime.Now
+                            };
+                            _context.Projects.Add(firstProject);
+                            _context.SaveChanges();
+                        }
+                        validProjectId = firstProject.ProjectID;
+                    }
+
                     // THÊM MỚI TASK
                     var newTask = new TaskItem
                     {
-                        ProjectID = _projectId,
+                        ProjectID = validProjectId,
                         Tieude = Title.Trim(),
                         MotaChitiet = string.IsNullOrWhiteSpace(Description) ? null : Description.Trim(),
                         Hanchot = DueDate,
@@ -160,7 +178,8 @@ namespace QuanlyCongviecNhom.ViewModels
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Lỗi khi lưu công việc: {ex.Message}", "Lỗi Database", MessageBoxButton.OK, MessageBoxImage.Error);
+                string detail = ex.InnerException != null ? ex.InnerException.Message : ex.Message;
+                MessageBox.Show($"Lỗi khi lưu công việc: {detail}", "Lỗi Database", MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
     }
