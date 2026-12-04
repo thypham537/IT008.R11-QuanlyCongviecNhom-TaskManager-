@@ -17,8 +17,16 @@ namespace QuanlyCongviecNhom
         public MainWindow()
         {
             InitializeComponent();
-            // Gán ViewModel làm DataContext cho Window
-            this.DataContext = new MainWindowViewModel();
+            DataContext = new ViewModels.MainWindowViewModel();
         }
+        private void OpenProfile_Click(object sender, System.Windows.Input.MouseButtonEventArgs e)
+        {
+            if (DataContext is ViewModels.MainWindowViewModel vm)
+            {
+                vm.IsSidebarVisible = false;
+                vm.CurrentView = new ViewModels.ProfileViewModel();
+            }
+        }
+
     }
 }
