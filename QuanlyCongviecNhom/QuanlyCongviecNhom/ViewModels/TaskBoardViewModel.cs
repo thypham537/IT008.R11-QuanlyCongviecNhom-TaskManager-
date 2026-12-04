@@ -18,21 +18,40 @@ namespace QuanlyCongviecNhom.ViewModels
         private readonly AppDbContext _context;
         public int CurrentProjectId { get; set; }
 
-        // Danh sách gốc lưu toàn bộ task của Project (dùng để lọc & tính tiến độ chuẩn)
         private List<TaskItem> _allTasks = new List<TaskItem>();
 
-        // Danh sách hiển thị lên bảng sau khi áp dụng bộ lọc
+        // Danh sách hiển thị chế độ Bảng
         public ObservableCollection<TaskItem> Tasks { get; set; } = new ObservableCollection<TaskItem>();
 
-        // Danh sách trạng thái dùng cho ComboBox từng dòng
+        // 3 danh sách hiển thị chế độ Bảng Kanban 3 cột (Kéo thả)
+        public ObservableCollection<TaskItem> TodoTasks { get; set; } = new ObservableCollection<TaskItem>();
+        public ObservableCollection<TaskItem> InProgressTasks { get; set; } = new ObservableCollection<TaskItem>();
+        public ObservableCollection<TaskItem> DoneTasks { get; set; } = new ObservableCollection<TaskItem>();
+
+        // Chuyển đổi giữa chế độ Bảng (false) và Kanban 3 cột (true)
+        private bool _isKanbanMode = true;
+        public bool IsKanbanMode
+        {
+            get => _isKanbanMode;
+            set
+            {
+                if (SetProperty(ref _isKanbanMode, value))
+                    OnPropertyChanged(nameof(IsTableMode));
+            }
+        }
+
+        public bool IsTableMode
+        {
+            get => !_isKanbanMode;
+            set => IsKanbanMode = !value;
+        }
+
         public List<string> StatusOptions { get; } = new List<string> { "Cần làm", "Đang làm", "Hoàn thành" };
 
-        // Danh sách lựa chọn cho thanh Lọc
         public ObservableCollection<string> FilterAssignees { get; set; } = new ObservableCollection<string>();
         public List<string> FilterPriorities { get; } = new List<string> { "Tất cả ưu tiên", "Khẩn cấp", "Cao", "Trung bình", "Thấp" };
         public List<string> FilterStatuses { get; } = new List<string> { "Tất cả trạng thái", "Cần làm", "Đang làm", "Hoàn thành" };
 
-        // --- CÁC THUỘC TÍNH CHO BANNER & THÀNH VIÊN ---
         private string _projectName = string.Empty;
         public string ProjectName
         {
@@ -84,7 +103,6 @@ namespace QuanlyCongviecNhom.ViewModels
 
         public ObservableCollection<string> MemberInitials { get; set; } = new ObservableCollection<string>();
 
-        // --- 4 THUỘC TÍNH BINDING BỘ LỌC & TÌM KIẾM ---
         private string _searchKeyword = string.Empty;
         public string SearchKeyword
         {
@@ -234,7 +252,6 @@ namespace QuanlyCongviecNhom.ViewModels
         {
             IEnumerable<TaskItem> query = _allTasks;
 
-            // 1. Lọc theo từ khóa (Tiêu đề hoặc Chú thích)
             if (!string.IsNullOrWhiteSpace(SearchKeyword))
             {
                 string kw = SearchKeyword.Trim().ToLower();
@@ -243,7 +260,6 @@ namespace QuanlyCongviecNhom.ViewModels
                     (t.MotaChitiet != null && t.MotaChitiet.ToLower().Contains(kw)));
             }
 
-            // 2. Lọc theo người đảm nhận
             if (!string.IsNullOrEmpty(SelectedAssigneeFilter) && SelectedAssigneeFilter != "Tất cả người làm")
             {
                 if (SelectedAssigneeFilter == "Chưa giao")
@@ -252,20 +268,27 @@ namespace QuanlyCongviecNhom.ViewModels
                     query = query.Where(t => t.Assignee != null && t.Assignee.HovaTen == SelectedAssigneeFilter);
             }
 
-            // 3. Lọc theo mức ưu tiên
             if (!string.IsNullOrEmpty(SelectedPriorityFilter) && SelectedPriorityFilter != "Tất cả ưu tiên")
             {
                 query = query.Where(t => t.STTUutien == SelectedPriorityFilter);
             }
 
-            // 4. Lọc theo trạng thái
             if (!string.IsNullOrEmpty(SelectedStatusFilter) && SelectedStatusFilter != "Tất cả trạng thái")
             {
                 query = query.Where(t => t.Trangthai == SelectedStatusFilter);
             }
 
-            Tasks = new ObservableCollection<TaskItem>(query.ToList());
+            var filteredList = query.ToList();
+
+            Tasks = new ObservableCollection<TaskItem>(filteredList);
+            TodoTasks = new ObservableCollection<TaskItem>(filteredList.Where(t => t.Trangthai == "Cần làm"));
+            InProgressTasks = new ObservableCollection<TaskItem>(filteredList.Where(t => t.Trangthai == "Đang làm"));
+            DoneTasks = new ObservableCollection<TaskItem>(filteredList.Where(t => t.Trangthai == "Hoàn thành"));
+
             OnPropertyChanged(nameof(Tasks));
+            OnPropertyChanged(nameof(TodoTasks));
+            OnPropertyChanged(nameof(InProgressTasks));
+            OnPropertyChanged(nameof(DoneTasks));
         }
 
         private void ExecuteResetFilter(object? parameter)
@@ -283,7 +306,7 @@ namespace QuanlyCongviecNhom.ViewModels
             ApplyFilter();
         }
 
-        // Lưu tự động khi người dùng đổi trạng thái trực tiếp trên dòng
+        // Lưu tự động khi người dùng đổi trạng thái trực tiếp trên ComboBox
         public void UpdateTaskStatus(TaskItem task)
         {
             var taskInDb = _context.TaskItems.Find(task.TaskID);
@@ -293,6 +316,38 @@ namespace QuanlyCongviecNhom.ViewModels
                 _context.SaveChanges();
                 ApplyFilter();
                 UpdateProgress();
+            }
+        }
+
+        // Cập nhật trạng thái khi kéo thả thẻ task sang cột mới
+        public void MoveTaskToStatus(TaskItem task, string newStatus)
+        {
+            if (task == null || string.IsNullOrWhiteSpace(newStatus) || task.Trangthai == newStatus)
+                return;
+
+            try
+            {
+                var taskInDb = _context.TaskItems.Find(task.TaskID);
+                if (taskInDb != null)
+                {
+                    taskInDb.Trangthai = newStatus;
+                    _context.SaveChanges();
+                }
+
+                // Cập nhật đồng bộ trên danh sách trong bộ nhớ
+                task.Trangthai = newStatus;
+                var cached = _allTasks.FirstOrDefault(t => t.TaskID == task.TaskID);
+                if (cached != null)
+                {
+                    cached.Trangthai = newStatus;
+                }
+
+                ApplyFilter();
+                UpdateProgress();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Không thể cập nhật trạng thái công việc: {ex.Message}", "Lỗi Database", MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
 
@@ -335,7 +390,7 @@ namespace QuanlyCongviecNhom.ViewModels
                         _context.TaskItems.Remove(taskInDb);
                         _context.SaveChanges();
                         _allTasks.Remove(selectedTask);
-                        Tasks.Remove(selectedTask);
+                        ApplyFilter();
                         UpdateProgress();
                     }
                 }

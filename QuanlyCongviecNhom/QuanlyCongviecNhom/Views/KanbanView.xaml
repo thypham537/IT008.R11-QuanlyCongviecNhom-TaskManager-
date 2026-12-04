@@ -5,22 +5,174 @@
              Background="{DynamicResource BrushAppBackground}"
              FontFamily="{StaticResource FontMain}">
 
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVisConverter"/>
+
+        <!-- Template chung cho thẻ Task trong chế độ Kanban 3 cột -->
+        <DataTemplate x:Key="KanbanTaskCardTemplate">
+            <Border Background="White"
+                    BorderBrush="{DynamicResource BrushBorderLight}"
+                    BorderThickness="1"
+                    CornerRadius="12"
+                    Padding="14"
+                    Margin="0,0,0,10"
+                    Cursor="Hand"
+                    PreviewMouseLeftButtonDown="TaskCard_PreviewMouseLeftButtonDown"
+                    PreviewMouseMove="TaskCard_PreviewMouseMove"
+                    PreviewMouseLeftButtonUp="TaskCard_PreviewMouseLeftButtonUp">
+                <Border.Effect>
+                    <DropShadowEffect BlurRadius="8" ShadowDepth="1" Opacity="0.06"/>
+                </Border.Effect>
+                <StackPanel>
+                    <!-- Hàng trên: Badge mức ưu tiên + Nút Sửa/Xóa -->
+                    <DockPanel Margin="0,0,0,8">
+                        <Border CornerRadius="8" Padding="10,4" HorizontalAlignment="Left" VerticalAlignment="Center">
+                            <Border.Style>
+                                <Style TargetType="Border">
+                                    <Setter Property="Background" Value="{DynamicResource BrushPriorityMediumBg}"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding STTUutien}" Value="Khẩn cấp">
+                                            <Setter Property="Background" Value="{DynamicResource BrushPriorityUrgentBg}"/>
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding STTUutien}" Value="Cao">
+                                            <Setter Property="Background" Value="{DynamicResource BrushPriorityHighBg}"/>
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding STTUutien}" Value="Thấp">
+                                            <Setter Property="Background" Value="{DynamicResource BrushPriorityLowBg}"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Border.Style>
+                            <TextBlock Text="{Binding STTUutien}" FontSize="11" FontWeight="SemiBold">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Foreground" Value="{DynamicResource BrushPriorityMediumText}"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding STTUutien}" Value="Khẩn cấp">
+                                                <Setter Property="Foreground" Value="{DynamicResource BrushPriorityUrgentText}"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding STTUutien}" Value="Cao">
+                                                <Setter Property="Foreground" Value="{DynamicResource BrushPriorityHighText}"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding STTUutien}" Value="Thấp">
+                                                <Setter Property="Foreground" Value="{DynamicResource BrushPriorityLowText}"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                        </Border>
+
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                            <Button Width="26" Height="26" Padding="0" Background="Transparent" BorderThickness="0" Cursor="Hand"
+                                    ToolTip="Chi tiết / Sửa / Bình luận"
+                                    Command="{Binding DataContext.EditTaskCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                    CommandParameter="{Binding}">
+                                <materialDesign:PackIcon Kind="PencilOutline" Width="15" Height="15" Foreground="{DynamicResource BrushPrimary}"/>
+                            </Button>
+                            <Button Width="26" Height="26" Padding="0" Background="Transparent" BorderThickness="0" Cursor="Hand"
+                                    ToolTip="Xóa công việc"
+                                    Command="{Binding DataContext.DeleteTaskCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                    CommandParameter="{Binding}">
+                                <materialDesign:PackIcon Kind="TrashCanOutline" Width="15" Height="15" Foreground="#EF4444"/>
+                            </Button>
+                        </StackPanel>
+                    </DockPanel>
+
+                    <!-- Tiêu đề công việc -->
+                    <TextBlock Text="{Binding Tieude}"
+                               FontSize="{StaticResource FontSizeBody}"
+                               FontWeight="SemiBold"
+                               Foreground="{DynamicResource BrushTextPrimary}"
+                               TextWrapping="Wrap"
+                               Margin="0,0,0,4"/>
+
+                    <!-- Mô tả ngắn -->
+                    <TextBlock Text="{Binding MotaChitiet, TargetNullValue='Không có mô tả'}"
+                               FontSize="{StaticResource FontSizeXS}"
+                               Foreground="{DynamicResource BrushTextMuted}"
+                               TextTrimming="CharacterEllipsis"
+                               MaxHeight="34"
+                               TextWrapping="Wrap"
+                               Margin="0,0,0,10"/>
+
+                    <!-- Chân thẻ: Người đảm nhận + Hạn chót + ComboBox đổi trạng thái dự phòng -->
+                    <DockPanel>
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <Border Width="24" Height="24" CornerRadius="12"
+                                    Background="{DynamicResource BrushAvatarBlueBg}" Margin="0,0,6,0">
+                                <materialDesign:PackIcon Kind="Account" Width="13" Height="13"
+                                                         Foreground="{DynamicResource BrushAvatarBlueText}"
+                                                         HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <TextBlock Text="{Binding Assignee.HovaTen, TargetNullValue='Chưa giao'}"
+                                       FontSize="12" Foreground="{DynamicResource BrushTextSecondary}"
+                                       VerticalAlignment="Center" MaxWidth="110" TextTrimming="CharacterEllipsis"/>
+                        </StackPanel>
+
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                            <materialDesign:PackIcon Kind="CalendarClock" Width="13" Height="13"
+                                                     Foreground="{DynamicResource BrushTextMuted}"
+                                                     VerticalAlignment="Center" Margin="0,0,4,0"/>
+                            <TextBlock Text="{Binding Hanchot, StringFormat='{}{0:dd/MM}', TargetNullValue='--/--'}"
+                                       FontSize="11" Foreground="{DynamicResource BrushTextMuted}"
+                                       VerticalAlignment="Center" Margin="0,0,6,0"/>
+
+                            <!-- ComboBox đổi trạng thái dự phòng -->
+                            <ComboBox Width="96"
+                                      ItemsSource="{Binding DataContext.StatusOptions, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                      SelectedItem="{Binding Trangthai, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                      SelectionChanged="CboRowStatus_SelectionChanged"
+                                      FontSize="11" FontWeight="SemiBold" Cursor="Hand">
+                                <ComboBox.Template>
+                                    <ControlTemplate TargetType="ComboBox">
+                                        <Grid>
+                                            <Border Background="#F1F5F9" CornerRadius="6" Padding="6,3">
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <ContentPresenter Grid.Column="0" Content="{TemplateBinding SelectionBoxItem}" VerticalAlignment="Center"/>
+                                                    <materialDesign:PackIcon Grid.Column="1" Kind="ChevronDown" Width="13" Height="13" VerticalAlignment="Center"/>
+                                                </Grid>
+                                            </Border>
+                                            <ToggleButton Background="Transparent" BorderThickness="0" Focusable="False"
+                                                          IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}">
+                                                <ToggleButton.Template>
+                                                    <ControlTemplate TargetType="ToggleButton">
+                                                        <Border Background="Transparent"/>
+                                                    </ControlTemplate>
+                                                </ToggleButton.Template>
+                                            </ToggleButton>
+                                            <Popup IsOpen="{TemplateBinding IsDropDownOpen}" Placement="Bottom" AllowsTransparency="True" Focusable="False">
+                                                <Border Background="White" BorderBrush="{DynamicResource BrushBorderLight}" BorderThickness="1"
+                                                        CornerRadius="8" Margin="0,2,0,0" Padding="4" MinWidth="{TemplateBinding ActualWidth}">
+                                                    <ItemsPresenter/>
+                                                </Border>
+                                            </Popup>
+                                        </Grid>
+                                    </ControlTemplate>
+                                </ComboBox.Template>
+                            </ComboBox>
+                        </StackPanel>
+                    </DockPanel>
+                </StackPanel>
+            </Border>
+        </DataTemplate>
+    </UserControl.Resources>
+
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <Grid Margin="32,24">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto"/>
-                <!-- Hàng 0: Thanh điều hướng -->
                 <RowDefinition Height="Auto"/>
-                <!-- Hàng 1: Banner Project -->
                 <RowDefinition Height="Auto"/>
-                <!-- Hàng 2: Thành viên & Thêm công việc -->
                 <RowDefinition Height="Auto"/>
-                <!-- Hàng 3: Thanh tìm kiếm & lọc -->
                 <RowDefinition Height="*"/>
-                <!-- Hàng 4: Bảng phân công công việc -->
             </Grid.RowDefinitions>
 
-            <!-- ================= HÀNG 1: THANH ĐIỀU HƯỚNG & TRẠNG THÁI LƯU ================= -->
+            <!-- ================= HÀNG 0: THANH ĐIỀU HƯỚNG & TRẠNG THÁI LƯU ================= -->
             <DockPanel Grid.Row="0" Margin="0,0,0,16">
                 <Button Background="Transparent" BorderThickness="0" Padding="0" Cursor="Hand"
                         HorizontalAlignment="Left" VerticalAlignment="Center">
@@ -39,48 +191,46 @@
                 </StackPanel>
             </DockPanel>
 
-            <!-- ================= HÀNG 2: BANNER THÔNG TIN PROJECT ================= -->
+            <!-- ================= HÀNG 1: BANNER THÔNG TIN PROJECT ================= -->
             <Border Grid.Row="1" Style="{StaticResource ProjectBannerStyle}" Margin="0,0,0,22">
                 <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
-                    <!-- Cột trái: Tên & mô tả dự án (tự co giãn, xuống dòng khi cửa sổ hẹp) -->
                     <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,20,0">
                         <TextBlock Text="BẢNG PHÂN CÔNG" FontSize="{StaticResource FontSizeXS}" FontWeight="Bold"
-                       Foreground="{DynamicResource BrushSidebarText}" Margin="0,0,0,6"/>
+                                   Foreground="{DynamicResource BrushSidebarText}" Margin="0,0,0,6"/>
                         <TextBlock Text="{Binding ProjectName}" FontSize="{StaticResource FontSizeTitle}" FontWeight="Bold"
-                       Foreground="White" TextWrapping="Wrap"/>
+                                   Foreground="White" TextWrapping="Wrap"/>
                         <TextBlock Text="{Binding ProjectDescription}"
-                       FontSize="{StaticResource FontSizeBody}" Foreground="{DynamicResource BrushSidebarText}"
-                       TextWrapping="Wrap" Margin="0,6,0,0"/>
+                                   FontSize="{StaticResource FontSizeBody}" Foreground="{DynamicResource BrushSidebarText}"
+                                   TextWrapping="Wrap" Margin="0,6,0,0"/>
                     </StackPanel>
 
-                    <!-- Cột phải: Tiến độ, Thời hạn, Trạng thái (luôn giữ nguyên kích thước, không bị đè) -->
                     <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
                         <Border Background="{DynamicResource BrushBannerChipBg}" CornerRadius="12" Padding="18,12" Margin="0,0,12,0">
                             <StackPanel>
                                 <TextBlock Text="TIẾN ĐỘ" FontSize="{StaticResource FontSizeXS}" FontWeight="Bold"
-                               Foreground="{DynamicResource BrushSidebarText}"/>
+                                           Foreground="{DynamicResource BrushSidebarText}"/>
                                 <TextBlock Text="{Binding ProgressText}" FontSize="{StaticResource FontSizeLG}" FontWeight="Bold"
-                               Foreground="White" Margin="0,4,0,0"/>
+                                           Foreground="White" Margin="0,4,0,0"/>
                             </StackPanel>
                         </Border>
 
                         <Border Background="{DynamicResource BrushBannerChipBg}" CornerRadius="12" Padding="18,12" Margin="0,0,12,0">
                             <StackPanel>
                                 <TextBlock Text="THỜI HẠN" FontSize="{StaticResource FontSizeXS}" FontWeight="Bold"
-                               Foreground="{DynamicResource BrushSidebarText}"/>
+                                           Foreground="{DynamicResource BrushSidebarText}"/>
                                 <TextBlock Text="{Binding ProjectDeadline}" FontSize="{StaticResource FontSizeMD}" FontWeight="Bold"
-                               Foreground="White" Margin="0,6,0,0"/>
+                                           Foreground="White" Margin="0,6,0,0"/>
                             </StackPanel>
                         </Border>
 
                         <Border Background="{DynamicResource BrushBannerChipBg}" CornerRadius="12" Padding="16,12" VerticalAlignment="Stretch">
                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                 <TextBlock Text="{Binding ProjectStatus}" FontSize="{StaticResource FontSizeBody}" FontWeight="SemiBold"
-                               Foreground="White" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                           Foreground="White" VerticalAlignment="Center" Margin="0,0,8,0"/>
                                 <materialDesign:PackIcon Kind="ChevronDown" Width="16" Height="16" Foreground="White" VerticalAlignment="Center"/>
                             </StackPanel>
                         </Border>
@@ -88,7 +238,7 @@
                 </Grid>
             </Border>
 
-            <!-- ================= HÀNG 3: THÀNH VIÊN THAM GIA & NÚT THÊM CÔNG VIỆC ================= -->
+            <!-- ================= HÀNG 2: THÀNH VIÊN, CHUYỂN CHẾ ĐỘ XEM & NÚT THÊM CÔNG VIỆC ================= -->
             <DockPanel Grid.Row="2" Margin="0,0,0,18">
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                     <ItemsControl ItemsSource="{Binding MemberInitials}" Margin="0,0,12,0">
@@ -117,15 +267,74 @@
                     </StackPanel>
                 </StackPanel>
 
-                <Button Style="{StaticResource PrimaryButtonStyle}"
-                        HorizontalAlignment="Right" VerticalAlignment="Center"
-                        Command="{Binding AddTaskCommand}">
-                    <StackPanel Orientation="Horizontal">
-                        <materialDesign:PackIcon Kind="Plus" Width="18" Height="18" VerticalAlignment="Center" Margin="0,0,6,0"/>
-                        <TextBlock Text="Thêm công việc" VerticalAlignment="Center"/>
-                    </StackPanel>
-                </Button>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                    <!-- Bộ chuyển chế độ xem Kanban / Bảng -->
+                    <Border Background="White" BorderBrush="{DynamicResource BrushBorderLight}" BorderThickness="1"
+                            CornerRadius="12" Padding="4" Margin="0,0,12,0">
+                        <StackPanel Orientation="Horizontal">
+                            <RadioButton Content="Bảng Kanban"
+                                         IsChecked="{Binding IsKanbanMode, Mode=TwoWay}"
+                                         Padding="12,6" FontSize="{StaticResource FontSizeSM}" FontWeight="SemiBold"
+                                         Cursor="Hand">
+                                <RadioButton.Template>
+                                    <ControlTemplate TargetType="RadioButton">
+                                        <Border x:Name="Bd" CornerRadius="8" Padding="12,6" Background="Transparent">
+                                            <StackPanel Orientation="Horizontal">
+                                                <materialDesign:PackIcon x:Name="Icon" Kind="ViewColumnOutline" Width="16" Height="16"
+                                                                         Margin="0,0,6,0" VerticalAlignment="Center" Foreground="{DynamicResource BrushTextSecondary}"/>
+                                                <TextBlock x:Name="Txt" Text="{TemplateBinding Content}" VerticalAlignment="Center"
+                                                           Foreground="{DynamicResource BrushTextSecondary}"/>
+                                            </StackPanel>
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsChecked" Value="True">
+                                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource BrushAvatarBlueBg}"/>
+                                                <Setter TargetName="Icon" Property="Foreground" Value="{DynamicResource BrushPrimary}"/>
+                                                <Setter TargetName="Txt" Property="Foreground" Value="{DynamicResource BrushPrimary}"/>
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </RadioButton.Template>
+                            </RadioButton>
+
+                            <RadioButton Content="Danh sách"
+                                         IsChecked="{Binding IsTableMode, Mode=TwoWay}"
+                                         Padding="12,6" FontSize="{StaticResource FontSizeSM}" FontWeight="SemiBold"
+                                         Cursor="Hand">
+                                <RadioButton.Template>
+                                    <ControlTemplate TargetType="RadioButton">
+                                        <Border x:Name="Bd" CornerRadius="8" Padding="12,6" Background="Transparent">
+                                            <StackPanel Orientation="Horizontal">
+                                                <materialDesign:PackIcon x:Name="Icon" Kind="FormatListBulleted" Width="16" Height="16"
+                                                                         Margin="0,0,6,0" VerticalAlignment="Center" Foreground="{DynamicResource BrushTextSecondary}"/>
+                                                <TextBlock x:Name="Txt" Text="{TemplateBinding Content}" VerticalAlignment="Center"
+                                                           Foreground="{DynamicResource BrushTextSecondary}"/>
+                                            </StackPanel>
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsChecked" Value="True">
+                                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource BrushAvatarBlueBg}"/>
+                                                <Setter TargetName="Icon" Property="Foreground" Value="{DynamicResource BrushPrimary}"/>
+                                                <Setter TargetName="Txt" Property="Foreground" Value="{DynamicResource BrushPrimary}"/>
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </RadioButton.Template>
+                            </RadioButton>
+                        </StackPanel>
+                    </Border>
+
+                    <Button Style="{StaticResource PrimaryButtonStyle}"
+                            VerticalAlignment="Center"
+                            Command="{Binding AddTaskCommand}">
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon Kind="Plus" Width="18" Height="18" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                            <TextBlock Text="Thêm công việc" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
             </DockPanel>
+
             <!-- ================= HÀNG 3: THANH TÌM KIẾM & LỌC CÔNG VIỆC ================= -->
             <Border Grid.Row="3" Style="{StaticResource SurfaceCardStyle}" Padding="16,12" Margin="0,0,0,16">
                 <Grid VerticalAlignment="Center">
@@ -139,31 +348,31 @@
 
                     <!-- 1. Tìm kiếm từ khóa -->
                     <Border Grid.Column="0" Background="White" BorderBrush="{DynamicResource BrushBorderLight}" BorderThickness="1"
-                CornerRadius="12" Padding="12,6" Margin="0,0,12,0">
+                            CornerRadius="12" Padding="12,6" Margin="0,0,12,0">
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto"/>
                                 <ColumnDefinition Width="*"/>
                             </Grid.ColumnDefinitions>
                             <materialDesign:PackIcon Grid.Column="0" Kind="Magnify" Width="18" Height="18"
-                                         Foreground="{DynamicResource BrushTextMuted}"
-                                         VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                                     Foreground="{DynamicResource BrushTextMuted}"
+                                                     VerticalAlignment="Center" Margin="0,0,8,0"/>
                             <TextBox Grid.Column="1"
-                         Text="{Binding SearchKeyword, UpdateSourceTrigger=PropertyChanged}"
-                         materialDesign:HintAssist.Hint="Tìm theo tên hoặc chú thích..."
-                         materialDesign:TextFieldAssist.UnderlineBrush="Transparent"
-                         materialDesign:TextFieldAssist.HasClearButton="True"
-                         BorderThickness="0" Background="Transparent"
-                         FontSize="{StaticResource FontSizeSM}" VerticalAlignment="Center"/>
+                                     Text="{Binding SearchKeyword, UpdateSourceTrigger=PropertyChanged}"
+                                     materialDesign:HintAssist.Hint="Tìm theo tên hoặc chú thích..."
+                                     materialDesign:TextFieldAssist.UnderlineBrush="Transparent"
+                                     materialDesign:TextFieldAssist.HasClearButton="True"
+                                     BorderThickness="0" Background="Transparent"
+                                     FontSize="{StaticResource FontSizeSM}" VerticalAlignment="Center"/>
                         </Grid>
                     </Border>
 
                     <!-- 2. Lọc theo Người đảm nhận -->
                     <ComboBox Grid.Column="1" Margin="0,0,12,0"
-                  ItemsSource="{Binding FilterAssignees}"
-                  SelectedItem="{Binding SelectedAssigneeFilter}"
-                  FontWeight="SemiBold" FontSize="{StaticResource FontSizeSM}"
-                  Cursor="Hand">
+                              ItemsSource="{Binding FilterAssignees}"
+                              SelectedItem="{Binding SelectedAssigneeFilter}"
+                              FontWeight="SemiBold" FontSize="{StaticResource FontSizeSM}"
+                              Cursor="Hand">
                         <ComboBox.Style>
                             <Style TargetType="ComboBox">
                                 <Setter Property="Background" Value="{DynamicResource BrushAvatarBlueBg}"/>
@@ -182,22 +391,22 @@
                             <ControlTemplate TargetType="ComboBox">
                                 <Grid>
                                     <Border Background="{TemplateBinding Background}"
-                                BorderBrush="{TemplateBinding BorderBrush}"
-                                BorderThickness="1" CornerRadius="12" Padding="12,8">
+                                            BorderBrush="{TemplateBinding BorderBrush}"
+                                            BorderThickness="1" CornerRadius="12" Padding="12,8">
                                         <Grid>
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="*"/>
                                                 <ColumnDefinition Width="Auto"/>
                                             </Grid.ColumnDefinitions>
                                             <ContentPresenter Grid.Column="0" Content="{TemplateBinding SelectionBoxItem}"
-                                                  VerticalAlignment="Center" HorizontalAlignment="Left"/>
+                                                              VerticalAlignment="Center" HorizontalAlignment="Left"/>
                                             <materialDesign:PackIcon Grid.Column="1" Kind="ChevronDown" Width="16" Height="16"
-                                                         Margin="6,0,0,0" VerticalAlignment="Center"
-                                                         Foreground="{TemplateBinding Foreground}"/>
+                                                                     Margin="6,0,0,0" VerticalAlignment="Center"
+                                                                     Foreground="{TemplateBinding Foreground}"/>
                                         </Grid>
                                     </Border>
                                     <ToggleButton Background="Transparent" BorderThickness="0" Focusable="False"
-                                      IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}">
+                                                  IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}">
                                         <ToggleButton.Template>
                                             <ControlTemplate TargetType="ToggleButton">
                                                 <Border Background="Transparent"/>
@@ -206,7 +415,7 @@
                                     </ToggleButton>
                                     <Popup IsOpen="{TemplateBinding IsDropDownOpen}" Placement="Bottom" AllowsTransparency="True" Focusable="False" PopupAnimation="Slide">
                                         <Border Background="White" BorderBrush="{DynamicResource BrushBorderLight}" BorderThickness="1"
-                                    CornerRadius="12" Margin="0,4,0,0" Padding="4" MinWidth="{TemplateBinding ActualWidth}">
+                                                CornerRadius="12" Margin="0,4,0,0" Padding="4" MinWidth="{TemplateBinding ActualWidth}">
                                             <Border.Effect>
                                                 <DropShadowEffect BlurRadius="10" ShadowDepth="2" Opacity="0.15"/>
                                             </Border.Effect>
@@ -220,10 +429,10 @@
 
                     <!-- 3. Lọc theo Mức ưu tiên -->
                     <ComboBox Grid.Column="2" Margin="0,0,12,0"
-                  ItemsSource="{Binding FilterPriorities}"
-                  SelectedItem="{Binding SelectedPriorityFilter}"
-                  FontWeight="SemiBold" FontSize="{StaticResource FontSizeSM}"
-                  Cursor="Hand">
+                              ItemsSource="{Binding FilterPriorities}"
+                              SelectedItem="{Binding SelectedPriorityFilter}"
+                              FontWeight="SemiBold" FontSize="{StaticResource FontSizeSM}"
+                              Cursor="Hand">
                         <ComboBox.Style>
                             <Style TargetType="ComboBox">
                                 <Setter Property="Background" Value="White"/>
@@ -257,22 +466,22 @@
                             <ControlTemplate TargetType="ComboBox">
                                 <Grid>
                                     <Border Background="{TemplateBinding Background}"
-                                BorderBrush="{TemplateBinding BorderBrush}"
-                                BorderThickness="1" CornerRadius="12" Padding="12,8">
+                                            BorderBrush="{TemplateBinding BorderBrush}"
+                                            BorderThickness="1" CornerRadius="12" Padding="12,8">
                                         <Grid>
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="*"/>
                                                 <ColumnDefinition Width="Auto"/>
                                             </Grid.ColumnDefinitions>
                                             <ContentPresenter Grid.Column="0" Content="{TemplateBinding SelectionBoxItem}"
-                                                  VerticalAlignment="Center" HorizontalAlignment="Left"/>
+                                                              VerticalAlignment="Center" HorizontalAlignment="Left"/>
                                             <materialDesign:PackIcon Grid.Column="1" Kind="ChevronDown" Width="16" Height="16"
-                                                         Margin="6,0,0,0" VerticalAlignment="Center"
-                                                         Foreground="{TemplateBinding Foreground}"/>
+                                                                     Margin="6,0,0,0" VerticalAlignment="Center"
+                                                                     Foreground="{TemplateBinding Foreground}"/>
                                         </Grid>
                                     </Border>
                                     <ToggleButton Background="Transparent" BorderThickness="0" Focusable="False"
-                                      IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}">
+                                                  IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}">
                                         <ToggleButton.Template>
                                             <ControlTemplate TargetType="ToggleButton">
                                                 <Border Background="Transparent"/>
@@ -281,7 +490,7 @@
                                     </ToggleButton>
                                     <Popup IsOpen="{TemplateBinding IsDropDownOpen}" Placement="Bottom" AllowsTransparency="True" Focusable="False" PopupAnimation="Slide">
                                         <Border Background="White" BorderBrush="{DynamicResource BrushBorderLight}" BorderThickness="1"
-                                    CornerRadius="12" Margin="0,4,0,0" Padding="4" MinWidth="{TemplateBinding ActualWidth}">
+                                                CornerRadius="12" Margin="0,4,0,0" Padding="4" MinWidth="{TemplateBinding ActualWidth}">
                                             <Border.Effect>
                                                 <DropShadowEffect BlurRadius="10" ShadowDepth="2" Opacity="0.15"/>
                                             </Border.Effect>
@@ -295,10 +504,10 @@
 
                     <!-- 4. Lọc theo Trạng thái -->
                     <ComboBox Grid.Column="3" Margin="0,0,12,0"
-                  ItemsSource="{Binding FilterStatuses}"
-                  SelectedItem="{Binding SelectedStatusFilter}"
-                  FontWeight="SemiBold" FontSize="{StaticResource FontSizeSM}"
-                  Cursor="Hand">
+                              ItemsSource="{Binding FilterStatuses}"
+                              SelectedItem="{Binding SelectedStatusFilter}"
+                              FontWeight="SemiBold" FontSize="{StaticResource FontSizeSM}"
+                              Cursor="Hand">
                         <ComboBox.Style>
                             <Style TargetType="ComboBox">
                                 <Setter Property="Background" Value="White"/>
@@ -327,22 +536,22 @@
                             <ControlTemplate TargetType="ComboBox">
                                 <Grid>
                                     <Border Background="{TemplateBinding Background}"
-                                BorderBrush="{TemplateBinding BorderBrush}"
-                                BorderThickness="1" CornerRadius="12" Padding="12,8">
+                                            BorderBrush="{TemplateBinding BorderBrush}"
+                                            BorderThickness="1" CornerRadius="12" Padding="12,8">
                                         <Grid>
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="*"/>
                                                 <ColumnDefinition Width="Auto"/>
                                             </Grid.ColumnDefinitions>
                                             <ContentPresenter Grid.Column="0" Content="{TemplateBinding SelectionBoxItem}"
-                                                  VerticalAlignment="Center" HorizontalAlignment="Left"/>
+                                                              VerticalAlignment="Center" HorizontalAlignment="Left"/>
                                             <materialDesign:PackIcon Grid.Column="1" Kind="ChevronDown" Width="16" Height="16"
-                                                         Margin="6,0,0,0" VerticalAlignment="Center"
-                                                         Foreground="{TemplateBinding Foreground}"/>
+                                                                     Margin="6,0,0,0" VerticalAlignment="Center"
+                                                                     Foreground="{TemplateBinding Foreground}"/>
                                         </Grid>
                                     </Border>
                                     <ToggleButton Background="Transparent" BorderThickness="0" Focusable="False"
-                                      IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}">
+                                                  IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}">
                                         <ToggleButton.Template>
                                             <ControlTemplate TargetType="ToggleButton">
                                                 <Border Background="Transparent"/>
@@ -351,7 +560,7 @@
                                     </ToggleButton>
                                     <Popup IsOpen="{TemplateBinding IsDropDownOpen}" Placement="Bottom" AllowsTransparency="True" Focusable="False" PopupAnimation="Slide">
                                         <Border Background="White" BorderBrush="{DynamicResource BrushBorderLight}" BorderThickness="1"
-                                    CornerRadius="12" Margin="0,4,0,0" Padding="4" MinWidth="{TemplateBinding ActualWidth}">
+                                                CornerRadius="12" Margin="0,4,0,0" Padding="4" MinWidth="{TemplateBinding ActualWidth}">
                                             <Border.Effect>
                                                 <DropShadowEffect BlurRadius="10" ShadowDepth="2" Opacity="0.15"/>
                                             </Border.Effect>
@@ -363,18 +572,18 @@
                         </ComboBox.Template>
                     </ComboBox>
 
-                    <!-- 5. Nút xóa bộ lọc (Bo góc 12px đồng bộ) -->
+                    <!-- 5. Nút xóa bộ lọc -->
                     <Button Grid.Column="4" Command="{Binding ResetFilterCommand}" Cursor="Hand">
                         <Button.Template>
                             <ControlTemplate TargetType="Button">
                                 <Border Background="White" BorderBrush="{DynamicResource BrushPrimary}" BorderThickness="1"
-                            CornerRadius="12" Padding="14,8">
+                                        CornerRadius="12" Padding="14,8">
                                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                         <materialDesign:PackIcon Kind="FilterOffOutline" Width="16" Height="16"
-                                                     Foreground="{DynamicResource BrushPrimary}"
-                                                     Margin="0,0,6,0" VerticalAlignment="Center"/>
+                                                                 Foreground="{DynamicResource BrushPrimary}"
+                                                                 Margin="0,0,6,0" VerticalAlignment="Center"/>
                                         <TextBlock Text="Đặt lại" FontSize="{StaticResource FontSizeSM}" FontWeight="SemiBold"
-                                       Foreground="{DynamicResource BrushPrimary}" VerticalAlignment="Center"/>
+                                                   Foreground="{DynamicResource BrushPrimary}" VerticalAlignment="Center"/>
                                     </StackPanel>
                                 </Border>
                             </ControlTemplate>
@@ -382,11 +591,113 @@
                     </Button>
                 </Grid>
             </Border>
-            <!-- ================= HÀNG 4: BẢNG PHÂN CÔNG CÔNG VIỆC ================= -->
-            <Border Grid.Row="4" Style="{StaticResource SurfaceCardStyle}" Padding="0" VerticalAlignment="Top">
+
+            <!-- ================= HÀNG 4A: CHẾ ĐỘ KANBAN 3 CỘT (KÉO THẢ) ================= -->
+            <Grid Grid.Row="4" Visibility="{Binding IsKanbanMode, Converter={StaticResource BoolToVisConverter}}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="18"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="18"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- CỘT 1: CẦN LÀM -->
+                <Border Grid.Column="0"
+                        Background="#F8FAFC"
+                        BorderBrush="{DynamicResource BrushBorderLight}"
+                        BorderThickness="1"
+                        CornerRadius="16"
+                        Padding="14"
+                        MinHeight="420"
+                        AllowDrop="True"
+                        Tag="Cần làm"
+                        DragOver="KanbanColumn_DragOver"
+                        Drop="KanbanColumn_Drop">
+                    <StackPanel>
+                        <DockPanel Margin="4,0,4,14">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <Ellipse Width="9" Height="9" Fill="{DynamicResource BrushStatusTodoText}" Margin="0,0,8,0"/>
+                                <TextBlock Text="CẦN LÀM" FontWeight="Bold" FontSize="{StaticResource FontSizeSM}"
+                                           Foreground="{DynamicResource BrushTextPrimary}"/>
+                            </StackPanel>
+                            <Border Background="{DynamicResource BrushStatusTodoBg}" CornerRadius="10" Padding="10,2" HorizontalAlignment="Right">
+                                <TextBlock Text="{Binding TodoTasks.Count}" FontWeight="Bold" FontSize="12"
+                                           Foreground="{DynamicResource BrushStatusTodoText}"/>
+                            </Border>
+                        </DockPanel>
+
+                        <ItemsControl ItemsSource="{Binding TodoTasks}"
+                                      ItemTemplate="{StaticResource KanbanTaskCardTemplate}"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- CỘT 2: ĐANG LÀM -->
+                <Border Grid.Column="2"
+                        Background="#F8FAFC"
+                        BorderBrush="{DynamicResource BrushBorderLight}"
+                        BorderThickness="1"
+                        CornerRadius="16"
+                        Padding="14"
+                        MinHeight="420"
+                        AllowDrop="True"
+                        Tag="Đang làm"
+                        DragOver="KanbanColumn_DragOver"
+                        Drop="KanbanColumn_Drop">
+                    <StackPanel>
+                        <DockPanel Margin="4,0,4,14">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <Ellipse Width="9" Height="9" Fill="{DynamicResource BrushStatusDoingText}" Margin="0,0,8,0"/>
+                                <TextBlock Text="ĐANG LÀM" FontWeight="Bold" FontSize="{StaticResource FontSizeSM}"
+                                           Foreground="{DynamicResource BrushTextPrimary}"/>
+                            </StackPanel>
+                            <Border Background="{DynamicResource BrushStatusDoingBg}" CornerRadius="10" Padding="10,2" HorizontalAlignment="Right">
+                                <TextBlock Text="{Binding InProgressTasks.Count}" FontWeight="Bold" FontSize="12"
+                                           Foreground="{DynamicResource BrushStatusDoingText}"/>
+                            </Border>
+                        </DockPanel>
+
+                        <ItemsControl ItemsSource="{Binding InProgressTasks}"
+                                      ItemTemplate="{StaticResource KanbanTaskCardTemplate}"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- CỘT 3: HOÀN THÀNH -->
+                <Border Grid.Column="4"
+                        Background="#F8FAFC"
+                        BorderBrush="{DynamicResource BrushBorderLight}"
+                        BorderThickness="1"
+                        CornerRadius="16"
+                        Padding="14"
+                        MinHeight="420"
+                        AllowDrop="True"
+                        Tag="Hoàn thành"
+                        DragOver="KanbanColumn_DragOver"
+                        Drop="KanbanColumn_Drop">
+                    <StackPanel>
+                        <DockPanel Margin="4,0,4,14">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <Ellipse Width="9" Height="9" Fill="{DynamicResource BrushStatusDoneText}" Margin="0,0,8,0"/>
+                                <TextBlock Text="HOÀN THÀNH" FontWeight="Bold" FontSize="{StaticResource FontSizeSM}"
+                                           Foreground="{DynamicResource BrushTextPrimary}"/>
+                            </StackPanel>
+                            <Border Background="{DynamicResource BrushStatusDoneBg}" CornerRadius="10" Padding="10,2" HorizontalAlignment="Right">
+                                <TextBlock Text="{Binding DoneTasks.Count}" FontWeight="Bold" FontSize="12"
+                                           Foreground="{DynamicResource BrushStatusDoneText}"/>
+                            </Border>
+                        </DockPanel>
+
+                        <ItemsControl ItemsSource="{Binding DoneTasks}"
+                                      ItemTemplate="{StaticResource KanbanTaskCardTemplate}"/>
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <!-- ================= HÀNG 4B: CHẾ ĐỘ BẢNG DANH SÁCH CHI TIẾT ================= -->
+            <Border Grid.Row="4" Style="{StaticResource SurfaceCardStyle}" Padding="0" VerticalAlignment="Top"
+                    Visibility="{Binding IsTableMode, Converter={StaticResource BoolToVisConverter}}">
                 <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
                     <StackPanel MinWidth="1120">
-                        <!-- TIÊU ĐỀ CỘT -->
                         <Border BorderBrush="{DynamicResource BrushBorderLight}" BorderThickness="0,0,0,1" Padding="24,16">
                             <Grid>
                                 <Grid.ColumnDefinitions>
@@ -412,7 +723,6 @@
                             </Grid>
                         </Border>
 
-                        <!-- DANH SÁCH DỮ LIỆU ĐỘNG TỪ DATABASE -->
                         <ItemsControl ItemsSource="{Binding Tasks}">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
@@ -434,13 +744,11 @@
                                                       Style="{StaticResource MaterialDesignCheckBox}"
                                                       Background="{DynamicResource BrushPrimary}"/>
 
-                                            <!-- Tên công việc -->
                                             <TextBlock Grid.Column="1" Text="{Binding Tieude}"
                                                        FontSize="{StaticResource FontSizeBody}" FontWeight="Medium"
                                                        Foreground="{DynamicResource BrushTextPrimary}"
                                                        VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,16,0"/>
 
-                                            <!-- Người đảm nhận -->
                                             <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
                                                 <Border Style="{StaticResource AvatarCircleStyle}"
                                                         Width="28" Height="28" CornerRadius="14"
@@ -456,7 +764,6 @@
                                                            VerticalAlignment="Center"/>
                                             </StackPanel>
 
-                                            <!-- Mức độ ưu tiên (Tự đổi màu theo giá trị STTUutien) -->
                                             <Border Grid.Column="3" CornerRadius="10" Padding="12,6" HorizontalAlignment="Left" VerticalAlignment="Center">
                                                 <Border.Style>
                                                     <Style TargetType="Border">
@@ -494,7 +801,6 @@
                                                 </TextBlock>
                                             </Border>
 
-                                            <!-- Trạng thái (Custom ControlTemplate bo góc pill 100% không bị MaterialDesign đè) -->
                                             <ComboBox Grid.Column="4" Width="130"
                                                       ItemsSource="{Binding DataContext.StatusOptions, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                                       SelectedItem="{Binding Trangthai, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
@@ -521,7 +827,6 @@
                                                 <ComboBox.Template>
                                                     <ControlTemplate TargetType="ComboBox">
                                                         <Grid>
-                                                            <!-- Khung bo góc pill tự đổi màu -->
                                                             <Border Background="{TemplateBinding Background}"
                                                                     CornerRadius="10"
                                                                     Padding="12,6">
@@ -543,7 +848,6 @@
                                                                 </Grid>
                                                             </Border>
 
-                                                            <!-- Nút bấm tàng hình phủ lên toàn bộ ô để mở menu -->
                                                             <ToggleButton Background="Transparent" BorderThickness="0"
                                                                           Focusable="False"
                                                                           IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}">
@@ -554,7 +858,6 @@
                                                                 </ToggleButton.Template>
                                                             </ToggleButton>
 
-                                                            <!-- Danh sách xổ xuống -->
                                                             <Popup IsOpen="{TemplateBinding IsDropDownOpen}"
                                                                    Placement="Bottom"
                                                                    AllowsTransparency="True"
@@ -578,20 +881,16 @@
                                                 </ComboBox.Template>
                                             </ComboBox>
 
-                                            <!-- Ngày tạo -->
                                             <TextBlock Grid.Column="5" Text="{Binding Tgtaotask, StringFormat='{}{0:dd/MM/yyyy}'}"
                                                        FontSize="{StaticResource FontSizeSM}" Foreground="{DynamicResource BrushTextPrimary}" VerticalAlignment="Center"/>
 
-                                            <!-- Hạn chót -->
                                             <TextBlock Grid.Column="6" Text="{Binding Hanchot, StringFormat='{}{0:dd/MM/yyyy}', TargetNullValue='--/--/----'}"
                                                        FontSize="{StaticResource FontSizeSM}" Foreground="{DynamicResource BrushTextPrimary}" VerticalAlignment="Center"/>
 
-                                            <!-- Chú thích -->
                                             <TextBlock Grid.Column="7" Text="{Binding MotaChitiet, TargetNullValue='Không có mô tả'}"
                                                        FontSize="{StaticResource FontSizeSM}" Foreground="{DynamicResource BrushTextMuted}"
                                                        VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,12,0"/>
 
-                                            <!-- Nút Sửa & Xóa -->
                                             <StackPanel Grid.Column="8" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
                                                 <Button Width="32" Height="32" Padding="0" Background="Transparent" BorderThickness="0" Cursor="Hand"
                                                         ToolTip="Chỉnh sửa"
