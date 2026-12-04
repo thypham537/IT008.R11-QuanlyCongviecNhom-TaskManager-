@@ -17,13 +17,16 @@ xmlns:views="clr-namespace:QuanlyCongviecNhom.Views"
                 <ResourceDictionary Source="Resources/Styles.xaml"/>
             </ResourceDictionary.MergedDictionaries>
             <!-- Các Converter dùng chung cho toàn bộ ứng dụng -->
-            
+
             <helpers:BoolToVisibilityConverter x:Key="BoolToVisibilityConverter" />
             <helpers:StatusToColorConverter x:Key="StatusToColorConverter" />
             <helpers:DateToStringConverter x:Key="DateToStringConverter" />
             <!-- Ánh xạ ViewModel sang View -->
             <DataTemplate DataType="{x:Type vm:ProfileViewModel}">
                 <views:ProfileView />
+            </DataTemplate>
+            <DataTemplate DataType="{x:Type vm:UserManagementViewModel}">
+                <views:UserManagementView />
             </DataTemplate>
         </ResourceDictionary>
     </Application.Resources>
