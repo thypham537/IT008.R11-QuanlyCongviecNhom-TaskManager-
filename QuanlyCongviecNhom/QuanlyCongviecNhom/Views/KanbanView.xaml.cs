@@ -18,9 +18,11 @@ namespace QuanlyCongviecNhom.Views
         public KanbanView()
         {
             InitializeComponent();
+            this.DataContext = new ViewModels.BaseViewModel();
         }
         private void BtnAddTask_Click(object sender, RoutedEventArgs e)
         {
+            if (!Services.UserSession.IsLeader) return;
             var taskDetail = new TaskDetailWindow();
             taskDetail.ShowDialog();
         }
