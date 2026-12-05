@@ -4,8 +4,9 @@ using System.Text;
 using QuanlyCongviecNhom.ViewModels;
 namespace QuanlyCongviecNhom.ViewModels
 {
-    public class TaskBoardViewModel : BaseViewModel 
+    public class TaskBoardViewModel : BaseViewModel
     {
-        public string Title => "Bảng phân công (Nháp)";
+        public int? CurrentProjectId { get; }
+        public TaskBoardViewModel(int? projectId = null) => CurrentProjectId = projectId;
     }
 }

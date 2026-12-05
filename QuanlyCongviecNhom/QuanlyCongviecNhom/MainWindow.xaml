@@ -18,13 +18,10 @@
     <Window.Resources>
         <!-- Khi Người A hoàn thành các UserControl View, bạn chỉ cần thay TextBlock bằng UserControl của A -->
         <DataTemplate DataType="{x:Type vm:ProjectListViewModel}">
-            <!-- Tạm thời hiển thị text test, sau này thay bằng <views:ProjectListView /> -->
-            <Grid Background="{DynamicResource BrushAppBackground}">
-                <TextBlock Text="ĐÂY LÀ VIEW: DANH SÁCH PROJECT" 
-                           FontSize="24" FontWeight="Bold" 
-                           Foreground="{DynamicResource BrushPrimary}"
-                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
-            </Grid>
+            <views:ProjectListView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:ProjectDetailViewModel}">
+            <views:ProjectDetailView />
         </DataTemplate>
 
         <DataTemplate DataType="{x:Type vm:TaskBoardViewModel}">
