@@ -19,7 +19,6 @@ namespace QuanlyCongviecNhom.Data
                 optionsBuilder
                 .UseSqlServer("Server=MSI;Database=TaskManagerDB;Trusted_Connection=True;TrustServerCertificate=True;")
                 .ConfigureWarnings(w => w.Ignore(Microsoft.EntityFrameworkCore.Diagnostics.RelationalEventId.PendingModelChangesWarning));
-                
             }
         }
 

@@ -131,16 +131,25 @@ namespace QuanlyCongviecNhom.ViewModels
                 if (!IsEditMode)
                 {
                     // Kiểm tra ProjectID có tồn tại trong DB chưa, nếu chưa thì lấy Project đầu tiên (hoặc tạo mới)
-                    int validProjectId = _projectId;
+                    //int validProjectId = _projectId;
+                    int validProjectId = 9999; // Đổi tạm để test, nhớ sửa lại thành _projectId sau khi xong
                     if (!_context.Projects.Any(p => p.ProjectID == validProjectId))
                     {
                         var firstProject = _context.Projects.FirstOrDefault();
                         if (firstProject == null)
                         {
+                            var firstUser = _context.Users.FirstOrDefault();
+                            if (firstUser == null)
+                            {
+                                MessageBox.Show("Database chưa có tài khoản người dùng nào trong bảng Users để tạo dự án mặc định!", "Thiếu dữ liệu gốc", MessageBoxButton.OK, MessageBoxImage.Warning);
+                                return;
+                            }
+
                             firstProject = new Project
                             {
                                 TenProject = "Dự án mặc định",
-                                Ngaybatdau = DateTime.Now
+                                Ngaybatdau = DateTime.Now,
+                                UserIDdk = firstUser.UserID
                             };
                             _context.Projects.Add(firstProject);
                             _context.SaveChanges();
