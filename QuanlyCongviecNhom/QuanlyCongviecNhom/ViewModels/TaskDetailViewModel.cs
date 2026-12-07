@@ -131,8 +131,7 @@ namespace QuanlyCongviecNhom.ViewModels
                 if (!IsEditMode)
                 {
                     // Kiểm tra ProjectID có tồn tại trong DB chưa, nếu chưa thì lấy Project đầu tiên (hoặc tạo mới)
-                    //int validProjectId = _projectId;
-                    int validProjectId = 9999; // Đổi tạm để test, nhớ sửa lại thành _projectId sau khi xong
+                    int validProjectId = _projectId;
                     if (!_context.Projects.Any(p => p.ProjectID == validProjectId))
                     {
                         var firstProject = _context.Projects.FirstOrDefault();
