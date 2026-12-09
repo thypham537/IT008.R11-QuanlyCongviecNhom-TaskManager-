@@ -36,6 +36,7 @@ namespace QuanlyCongviecNhom.ViewModels
         {
             get => _isSidebarVisible;
             set { _isSidebarVisible = value; OnPropertyChanged(); }
+
         }
 
         // Thông tin người dùng hiển thị dưới góc trái
@@ -49,7 +50,7 @@ namespace QuanlyCongviecNhom.ViewModels
         public ICommand NavigateCalendarCommand { get; }
         public ICommand LogoutCommand { get; }
         public ICommand NavigateProfileCommand { get; }
-
+        public ICommand ShowUserManagementCommand { get; }
         public MainWindowViewModel()
         {
             // Khởi tạo các Command
@@ -59,8 +60,19 @@ namespace QuanlyCongviecNhom.ViewModels
             NavigateProfileCommand = new RelayCommand(_ => { IsSidebarVisible = false; CurrentView = new ProfileViewModel(); });
             LogoutCommand = new RelayCommand(_ => ExecuteLogout());
 
+<<<<<<< HEAD
             // Mặc định khi mở app sẽ vào màn hình Danh sách Project đầu tiên
             OpenProjectList();
+=======
+            NavigateProfileCommand = new RelayCommand(_ => CurrentView = new ProfileViewModel());
+
+            //Chuyển sang màn hình
+            ShowUserManagementCommand = new RelayCommand(_ =>
+            {
+                if (IsLeader)
+                    CurrentView = new UserManagementViewModel();
+            });
+>>>>>>> origin/dev-a
         }
 
         private void ExecuteLogout()

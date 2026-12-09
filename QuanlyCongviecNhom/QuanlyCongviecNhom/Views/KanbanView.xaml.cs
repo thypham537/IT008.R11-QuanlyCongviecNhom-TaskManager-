@@ -17,10 +17,12 @@ namespace QuanlyCongviecNhom.Views
         public KanbanView()
         {
             InitializeComponent();
+            this.DataContext = new ViewModels.BaseViewModel();
         }
 
         private void CboRowStatus_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
+<<<<<<< HEAD
             if (sender is ComboBox combo && combo.IsDropDownOpen && combo.DataContext is TaskItem task)
             {
                 if (DataContext is TaskBoardViewModel vm)
@@ -119,6 +121,11 @@ namespace QuanlyCongviecNhom.Views
                 source = VisualTreeHelper.GetParent(source);
             }
             return false;
+=======
+            if (!Services.UserSession.IsLeader) return;
+            var taskDetail = new TaskDetailWindow();
+            taskDetail.ShowDialog();
+>>>>>>> origin/dev-a
         }
     }
 }
