@@ -109,8 +109,18 @@
                             <TextBlock Text="Lịch" VerticalAlignment="Center"/>
                         </StackPanel>
                     </RadioButton>
+                    <!-- Nút 4: Quản lý thành viên nhưng chỉ có trưởng nhóm mới có thể xem -->
+                    <RadioButton Style="{StaticResource SidebarNavRadioButtonStyle}"
+             GroupName="NavMenu"
+             Command="{Binding ShowUserManagementCommand}"
+             Visibility="{Binding IsLeader, Converter={StaticResource BoolToVisibilityConverter}}">
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon Kind="AccountGroupOutline" Width="20" Height="20" Margin="0,0,12,0" VerticalAlignment="Center"/>
+                            <TextBlock Text="Quản lý người dùng" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </RadioButton>
                 </StackPanel>
-
+               
                 <!-- 3. Footer: Profile User & Nút Đăng xuất -->
                 <Border Grid.Row="2" Background="{DynamicResource BrushSidebarHover}" CornerRadius="12" Padding="12,10">
                     <Grid>

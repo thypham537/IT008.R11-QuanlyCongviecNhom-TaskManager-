@@ -23,7 +23,9 @@ namespace QuanlyCongviecNhom.ViewModels
         {
             get => _isSidebarVisible;
             set { _isSidebarVisible = value; OnPropertyChanged(); }
+
         }
+
         // Thông tin người dùng hiển thị dưới góc trái
         public string CurrentUserName => Services.UserSession.CurrentUser?.HovaTen ?? "Tên của tài khoản";
         public string CurrentUserRole => Services.UserSession.CurrentUser?.Nhiemvu ?? "Thành viên";
@@ -35,7 +37,7 @@ namespace QuanlyCongviecNhom.ViewModels
         public ICommand NavigateCalendarCommand { get; }
         public ICommand LogoutCommand { get; }
         public ICommand NavigateProfileCommand { get; }
-
+        public ICommand ShowUserManagementCommand { get; }
         public MainWindowViewModel()
         {
             // Khởi tạo các Command
@@ -48,6 +50,13 @@ namespace QuanlyCongviecNhom.ViewModels
             CurrentView = new ProjectListViewModel();
 
             NavigateProfileCommand = new RelayCommand(_ => CurrentView = new ProfileViewModel());
+
+            //Chuyển sang màn hình
+            ShowUserManagementCommand = new RelayCommand(_ =>
+            {
+                if (IsLeader)
+                    CurrentView = new UserManagementViewModel();
+            });
         }
         private void ExecuteLogout()
         {
