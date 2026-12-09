@@ -13,25 +13,23 @@
         WindowStartupLocation="CenterScreen"
         FontFamily="{StaticResource FontMain}"
         Background="{DynamicResource BrushAppBackground}">
-
     <!-- Khai báo DataTemplate: Map từ ViewModel sang View tương ứng -->
     <Window.Resources>
         <!-- Khi Người A hoàn thành các UserControl View, bạn chỉ cần thay TextBlock bằng UserControl của A -->
         <DataTemplate DataType="{x:Type vm:ProjectListViewModel}">
-            <!-- Tạm thời hiển thị text test, sau này thay bằng <views:ProjectListView /> -->
-            <Grid Background="{DynamicResource BrushAppBackground}">
-                <TextBlock Text="ĐÂY LÀ VIEW: DANH SÁCH PROJECT" 
-                           FontSize="24" FontWeight="Bold" 
-                           Foreground="{DynamicResource BrushPrimary}"
-                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
-            </Grid>
+            <views:ProjectListView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:ProjectDetailViewModel}">
+            <views:ProjectDetailView />
         </DataTemplate>
 
         <DataTemplate DataType="{x:Type vm:TaskBoardViewModel}">
+
             <views:KanbanView/>
         </DataTemplate>
 
         <DataTemplate DataType="{x:Type vm:CalendarViewModel}">
+
             <Grid Background="{DynamicResource BrushAppBackground}">
                 <TextBlock Text="ĐÂY LÀ VIEW: LỊCH CÔNG VIỆC" 
                            FontSize="24" FontWeight="Bold" 
@@ -82,7 +80,7 @@
                     <!-- Nút 1: Dự án -->
                     <RadioButton Style="{StaticResource SidebarNavRadioButtonStyle}"
                                  GroupName="NavMenu"
-                                 IsChecked="True"
+                                 IsChecked="{Binding IsProjectsSelected, Mode=TwoWay}"
                                  Command="{Binding NavigateProjectsCommand}">
                         <StackPanel Orientation="Horizontal">
                             <materialDesign:PackIcon Kind="FolderOutline" Width="20" Height="20" Margin="0,0,12,0" VerticalAlignment="Center"/>
@@ -93,6 +91,7 @@
                     <!-- Nút 2: Bảng công việc -->
                     <RadioButton Style="{StaticResource SidebarNavRadioButtonStyle}"
                                  GroupName="NavMenu"
+                                 IsChecked="{Binding IsTaskBoardSelected, Mode=TwoWay}"
                                  Command="{Binding NavigateTaskBoardCommand}">
                         <StackPanel Orientation="Horizontal">
                             <materialDesign:PackIcon Kind="ViewDashboardOutline" Width="20" Height="20" Margin="0,0,12,0" VerticalAlignment="Center"/>
@@ -103,6 +102,7 @@
                     <!-- Nút 3: Lịch -->
                     <RadioButton Style="{StaticResource SidebarNavRadioButtonStyle}"
                                  GroupName="NavMenu"
+                                 IsChecked="{Binding IsCalendarSelected, Mode=TwoWay}"
                                  Command="{Binding NavigateCalendarCommand}">
                         <StackPanel Orientation="Horizontal">
                             <materialDesign:PackIcon Kind="CalendarMonthOutline" Width="20" Height="20" Margin="0,0,12,0" VerticalAlignment="Center"/>

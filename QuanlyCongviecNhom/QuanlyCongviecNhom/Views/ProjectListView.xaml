@@ -1,0 +1,234 @@
+﻿<UserControl x:Class="QuanlyCongviecNhom.Views.ProjectListView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+             Background="{DynamicResource BrushAppBackground}"
+             FontFamily="{StaticResource FontMain}">
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <Grid Margin="40,28,40,32">
+            <Grid.RowDefinitions>
+                <!-- Hàng 1: Tiêu đề + Nút Tạo project -->
+                <RowDefinition Height="Auto"/>
+                <!-- Hàng 2: Thanh tìm kiếm + Tabs lọc trạng thái -->
+                <RowDefinition Height="Auto"/>
+                <!-- Hàng 3: Khung Card danh sách dự án -->
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <!-- ==================== HÀNG 1: HEADER & NÚT TẠO PROJECT ==================== -->
+            <DockPanel Grid.Row="0" Margin="0,0,0,24">
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="KHÔNG GIAN LÀM VIỆC" Style="{StaticResource EyebrowTextStyle}" Margin="0,0,0,4"/>
+                    <TextBlock Text="Danh sách Project" Style="{StaticResource PageTitleTextStyle}" Margin="0,0,0,4"/>
+                    <TextBlock Text="Theo dõi tiến độ, thời hạn và nhanh chóng đi tới bảng công việc của từng dự án."
+                               Style="{StaticResource PageSubtitleTextStyle}"/>
+                </StackPanel>
+
+                <!-- Nút + Tạo project (Gắn Command, không dùng Click code-behind) -->
+                <Button Style="{StaticResource PrimaryButtonStyle}"
+                        HorizontalAlignment="Right" VerticalAlignment="Center"
+                        Command="{Binding CreateProjectCommand}">
+                    <StackPanel Orientation="Horizontal">
+                        <materialDesign:PackIcon Kind="Plus" Width="18" Height="18" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                        <TextBlock Text="Tạo project" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
+            </DockPanel>
+
+            <!-- ==================== HÀNG 2: TÌM KIẾM REALTIME & TABS LỌC ==================== -->
+            <Grid Grid.Row="1" Margin="0,0,0,20">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="380"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- Ô tìm kiếm theo tên (dùng ModernTextBoxStyle có sẵn + Icon kính lúp) -->
+                <Grid Grid.Column="0" Height="42">
+                    <TextBox Style="{StaticResource ModernTextBoxStyle}"
+                             Padding="38,9,12,9"
+                             Tag="Tìm kiếm theo tên project..."
+                             Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"/>
+                    <materialDesign:PackIcon Kind="Magnify"
+                                             Width="18" Height="18"
+                                             Foreground="{DynamicResource BrushTextMuted}"
+                                             HorizontalAlignment="Left" VerticalAlignment="Center"
+                                             Margin="12,0,0,0"
+                                             IsHitTestVisible="False"/>
+                </Grid>
+
+                <!-- 3 Tab lọc: Tất cả | Đang chạy | Hoàn thành -->
+                <Border Grid.Column="2" Background="{DynamicResource BrushTabContainerBg}" CornerRadius="10" Padding="4">
+                    <StackPanel Orientation="Horizontal">
+                        <RadioButton Content="Tất cả" Style="{StaticResource FilterTabRadioButtonStyle}"
+                                     GroupName="ProjectFilter" IsChecked="True"
+                                     Command="{Binding FilterCommand}" CommandParameter="Tất cả"/>
+                        <RadioButton Content="Đang chạy" Style="{StaticResource FilterTabRadioButtonStyle}"
+                                     GroupName="ProjectFilter"
+                                     Command="{Binding FilterCommand}" CommandParameter="Đang chạy"/>
+                        <RadioButton Content="Hoàn thành" Style="{StaticResource FilterTabRadioButtonStyle}"
+                                     GroupName="ProjectFilter"
+                                     Command="{Binding FilterCommand}" CommandParameter="Hoàn thành"/>
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <!-- ==================== HÀNG 3: DANH SÁCH PROJECT ==================== -->
+            <Border Grid.Row="2" Style="{StaticResource SurfaceCardStyle}" Padding="0,10">
+                <StackPanel>
+                    <!-- Tiêu đề cột -->
+                    <Border BorderBrush="{DynamicResource BrushBorderLight}" BorderThickness="0,0,0,1" Padding="28,14">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="360"/>
+                                <ColumnDefinition Width="260"/>
+                                <ColumnDefinition Width="160"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="PROJECT" Style="{StaticResource TableHeaderTextStyle}"/>
+                            <TextBlock Grid.Column="1" Text="TIẾN ĐỘ" Style="{StaticResource TableHeaderTextStyle}"/>
+                            <TextBlock Grid.Column="2" Text="THỜI HẠN" Style="{StaticResource TableHeaderTextStyle}"/>
+                            <TextBlock Grid.Column="3" Text="THAO TÁC" Style="{StaticResource TableHeaderTextStyle}" HorizontalAlignment="Right"/>
+                        </Grid>
+                    </Border>
+
+                    <!-- ListView / ItemsControl bind với ICollectionView (ProjectsView) -->
+                    <ItemsControl ItemsSource="{Binding ProjectsView}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border BorderBrush="{DynamicResource BrushBorderLight}" BorderThickness="0,0,0,1" Padding="28,18">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="360"/>
+                                            <ColumnDefinition Width="260"/>
+                                            <ColumnDefinition Width="160"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+
+                                        <!-- Cột 0: Số thứ tự + Tên Project + Trạng thái + Thành viên -->
+                                        <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                                            <Border Width="42" Height="42" CornerRadius="10" Background="#F0F5FF" Margin="0,0,16,0">
+                                                <TextBlock Text="{Binding IndexString}" FontWeight="Bold" FontSize="15"
+                                                           Foreground="{DynamicResource BrushPrimary}"
+                                                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                            </Border>
+
+                                            <StackPanel VerticalAlignment="Center" MaxWidth="280">
+                                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                    <TextBlock Text="{Binding TenProject}" FontWeight="Bold" FontSize="14.5"
+                                                               Foreground="{DynamicResource BrushTextPrimary}"
+                                                               TextTrimming="CharacterEllipsis" Margin="0,0,8,0"/>
+                                                    <!-- Chấm tròn đổi màu theo trạng thái -->
+                                                    <Ellipse Width="7" Height="7" VerticalAlignment="Center">
+                                                        <Ellipse.Style>
+                                                            <Style TargetType="Ellipse">
+                                                                <Setter Property="Fill" Value="{DynamicResource BrushStatusUpcoming}"/>
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding Status}" Value="Hoàn thành">
+                                                                        <Setter Property="Fill" Value="{DynamicResource BrushStatusActive}"/>
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </Ellipse.Style>
+                                                    </Ellipse>
+                                                </StackPanel>
+
+                                                <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                                                    <TextBlock Text="{Binding TaskCount, StringFormat='{}{0} công việc'}"
+                                                               FontSize="{StaticResource FontSizeSM}" Foreground="{DynamicResource BrushTextMuted}"
+                                                               VerticalAlignment="Center"/>
+                                                    <TextBlock Text="|" Foreground="{DynamicResource BrushBorderDefault}"
+                                                               VerticalAlignment="Center" Margin="8,0,10,0"/>
+
+                                                    <!-- Avatar các thành viên -->
+                                                    <ItemsControl ItemsSource="{Binding MemberAvatars}">
+                                                        <ItemsControl.ItemsPanel>
+                                                            <ItemsPanelTemplate>
+                                                                <StackPanel Orientation="Horizontal"/>
+                                                            </ItemsPanelTemplate>
+                                                        </ItemsControl.ItemsPanel>
+                                                        <ItemsControl.ItemTemplate>
+                                                            <DataTemplate>
+                                                                <Border Width="22" Height="22" CornerRadius="11"
+                                                                        Background="{DynamicResource BrushAvatarBlueBg}"
+                                                                        BorderBrush="White" BorderThickness="1.5" Margin="-4,0,0,0">
+                                                                    <TextBlock Text="{Binding}" FontSize="9" FontWeight="Bold"
+                                                                               Foreground="{DynamicResource BrushAvatarBlueText}"
+                                                                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                                </Border>
+                                                            </DataTemplate>
+                                                        </ItemsControl.ItemTemplate>
+                                                    </ItemsControl>
+                                                </StackPanel>
+                                            </StackPanel>
+                                        </StackPanel>
+
+                                        <!-- Cột 1: Thanh tiến độ % -->
+                                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,36,0">
+                                            <DockPanel Margin="0,0,0,6">
+                                                <TextBlock Text="Tiến độ" FontSize="{StaticResource FontSizeSM}" Foreground="{DynamicResource BrushTextSecondary}"/>
+                                                <TextBlock Text="{Binding ProgressPercent, StringFormat='{}{0}%'}" FontWeight="Bold"
+                                                           FontSize="{StaticResource FontSizeSM}" Foreground="{DynamicResource BrushTextPrimary}"
+                                                           HorizontalAlignment="Right"/>
+                                            </DockPanel>
+                                            <ProgressBar Value="{Binding ProgressPercent, Mode=OneWay}" Maximum="100"
+                                                         Style="{StaticResource ProjectProgressBarStyle}"/>
+                                        </StackPanel>
+
+                                        <!-- Cột 2: Thời hạn -->
+                                        <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                                            <materialDesign:PackIcon Kind="CalendarBlankOutline" Width="16" Height="16"
+                                                                     Foreground="{DynamicResource BrushTextMuted}" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                            <TextBlock Text="{Binding DeadlineText}" FontSize="{StaticResource FontSizeBody}"
+                                                       Foreground="{DynamicResource BrushTextSecondary}" VerticalAlignment="Center"/>
+                                        </StackPanel>
+
+                                        <!-- Cột 3: Các nút Sửa / Xóa / Xem chi tiết (>) -->
+                                        <StackPanel Grid.Column="3" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                            <!-- Nút Sửa -->
+                                            <Button Width="34" Height="34" Padding="0" Margin="0,0,6,0" Cursor="Hand"
+                                                    Background="Transparent" BorderThickness="0" ToolTip="Chỉnh sửa dự án"
+                                                    Command="{Binding DataContext.EditProjectCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                    CommandParameter="{Binding}">
+                                                <materialDesign:PackIcon Kind="PencilOutline" Width="18" Height="18" Foreground="{DynamicResource BrushTextSecondary}"/>
+                                            </Button>
+
+                                            <!-- Nút Xóa -->
+                                            <Button Width="34" Height="34" Padding="0" Margin="0,0,10,0" Cursor="Hand"
+                                                    Background="Transparent" BorderThickness="0" ToolTip="Xóa dự án"
+                                                    Command="{Binding DataContext.DeleteProjectCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                    CommandParameter="{Binding}">
+                                                <materialDesign:PackIcon Kind="TrashCanOutline" Width="18" Height="18" Foreground="{DynamicResource BrushPriorityUrgentText}"/>
+                                            </Button>
+
+                                            <!-- Nút mở Chi tiết dự án (>) -->
+                                            <Button Width="36" Height="36" Padding="0" Cursor="Hand"
+                                                    Background="Transparent" BorderBrush="{DynamicResource BrushBorderDefault}" BorderThickness="1"
+                                                    materialDesign:ButtonAssist.CornerRadius="18" ToolTip="Xem chi tiết dự án"
+                                                    Command="{Binding DataContext.OpenDetailCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                    CommandParameter="{Binding}">
+                                                <materialDesign:PackIcon Kind="ChevronRight" Width="20" Height="20" Foreground="{DynamicResource BrushTextMuted}"/>
+                                            </Button>
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <!-- Empty State: Hiện ra khi chưa có dự án hoặc lọc không có kết quả -->
+                    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,44"
+                                Visibility="{Binding IsEmpty, Converter={StaticResource BoolToVisibilityConverter}}">
+                        <materialDesign:PackIcon Kind="FolderOpenOutline" Width="52" Height="52"
+                                                 Foreground="{DynamicResource BrushTextMuted}" HorizontalAlignment="Center"/>
+                        <TextBlock Text="Không tìm thấy dự án nào" FontSize="15" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource BrushTextSecondary}" HorizontalAlignment="Center" Margin="0,10,0,4"/>
+                        <TextBlock Text="Hãy bấm '+ Tạo project' để bắt đầu hoặc thử từ khóa khác."
+                                   FontSize="12.5" Foreground="{DynamicResource BrushTextMuted}" HorizontalAlignment="Center"/>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </Grid>
+    </ScrollViewer>
+</UserControl>
