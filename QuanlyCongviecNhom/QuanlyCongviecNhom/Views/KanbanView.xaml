@@ -267,7 +267,6 @@
                     </StackPanel>
                 </StackPanel>
 
-<<<<<<< HEAD
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
                     <!-- Bộ chuyển chế độ xem Kanban / Bảng -->
                     <Border Background="White" BorderBrush="{DynamicResource BrushBorderLight}" BorderThickness="1"
@@ -327,24 +326,14 @@
 
                     <Button Style="{StaticResource PrimaryButtonStyle}"
                             VerticalAlignment="Center"
-                            Command="{Binding AddTaskCommand}">
+                            Command="{Binding AddTaskCommand}"
+                            Visibility="{Binding IsLeader, Converter={StaticResource BoolToVisConverter}}">
                         <StackPanel Orientation="Horizontal">
                             <materialDesign:PackIcon Kind="Plus" Width="18" Height="18" VerticalAlignment="Center" Margin="0,0,6,0"/>
                             <TextBlock Text="Thêm công việc" VerticalAlignment="Center"/>
                         </StackPanel>
                     </Button>
                 </StackPanel>
-=======
-                <Button Style="{StaticResource PrimaryButtonStyle}"
-                        HorizontalAlignment="Right" VerticalAlignment="Center"
-                        Click="BtnAddTask_Click"
-                        Visibility="{Binding IsLeader, Converter={StaticResource BoolToVisibilityConverter}}">
-                    <StackPanel Orientation="Horizontal">
-                        <materialDesign:PackIcon Kind="Plus" Width="18" Height="18" VerticalAlignment="Center" Margin="0,0,6,0"/>
-                        <TextBlock Text="Thêm công việc" VerticalAlignment="Center"/>
-                    </StackPanel>
-                </Button>
->>>>>>> origin/dev-a
             </DockPanel>
 
             <!-- ================= HÀNG 3: THANH TÌM KIẾM & LỌC CÔNG VIỆC ================= -->

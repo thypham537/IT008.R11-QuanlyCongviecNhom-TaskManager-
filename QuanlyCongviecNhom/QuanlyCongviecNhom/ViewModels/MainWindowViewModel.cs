@@ -60,10 +60,9 @@ namespace QuanlyCongviecNhom.ViewModels
             NavigateProfileCommand = new RelayCommand(_ => { IsSidebarVisible = false; CurrentView = new ProfileViewModel(); });
             LogoutCommand = new RelayCommand(_ => ExecuteLogout());
 
-<<<<<<< HEAD
             // Mặc định khi mở app sẽ vào màn hình Danh sách Project đầu tiên
             OpenProjectList();
-=======
+
             NavigateProfileCommand = new RelayCommand(_ => CurrentView = new ProfileViewModel());
 
             //Chuyển sang màn hình
@@ -72,7 +71,7 @@ namespace QuanlyCongviecNhom.ViewModels
                 if (IsLeader)
                     CurrentView = new UserManagementViewModel();
             });
->>>>>>> origin/dev-a
+
         }
 
         private void ExecuteLogout()

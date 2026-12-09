@@ -15,12 +15,10 @@ namespace QuanlyCongviecNhom.ViewModels
 {
     public class TaskBoardViewModel : BaseViewModel
     {
-<<<<<<< HEAD
-        public int? CurrentProjectId { get; }
-        public TaskBoardViewModel(int? projectId = null) => CurrentProjectId = projectId;
-=======
+
         private readonly AppDbContext _context;
         public int CurrentProjectId { get; set; }
+        public bool IsLeader => Services.UserSession.IsLeader;
 
         private List<TaskItem> _allTasks = new List<TaskItem>();
 
@@ -400,6 +398,5 @@ namespace QuanlyCongviecNhom.ViewModels
                 }
             }
         }
->>>>>>> origin/feat/kanban-ui-v2
     }
 }

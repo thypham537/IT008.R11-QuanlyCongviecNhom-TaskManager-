@@ -17,8 +17,8 @@
                 <ResourceDictionary Source="Resources/Styles.xaml"/>
             </ResourceDictionary.MergedDictionaries>
             <!-- Các Converter dùng chung cho toàn bộ ứng dụng -->
-
-            <helpers:BoolToVisibilityConverter x:Key="BoolToVisibilityConverter" />
+            <!--//Đảm bảo đã khai báo BooleanToVisibilityConverter trong Application.Resources để file XAML nào cũng gọi được {StaticResource BoolToVisibilityConverter}-->
+                <helpers:BoolToVisibilityConverter x:Key="BoolToVisibilityConverter" />
             <helpers:StatusToColorConverter x:Key="StatusToColorConverter" />
             <helpers:DateToStringConverter x:Key="DateToStringConverter" />
             <!-- Ánh xạ ViewModel sang View -->

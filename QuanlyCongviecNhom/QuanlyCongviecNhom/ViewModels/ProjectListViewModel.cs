@@ -142,6 +142,7 @@ namespace QuanlyCongviecNhom.ViewModels
 
         private void ExecuteDeleteProject(ProjectItemViewModel? item)
         {
+            if (!IsLeader) return;
             if (item == null) return;
             var editVm = new ProjectEditViewModel(item.Model);
             if (editVm.DeleteProjectFromOutside())

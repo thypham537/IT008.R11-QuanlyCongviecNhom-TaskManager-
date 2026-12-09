@@ -124,8 +124,8 @@
 
                             <!-- Nút Thêm thành viên: Chỉ hiện nếu là Admin hoặc Trưởng nhóm -->
                             <Button Style="{StaticResource SecondaryButtonStyle}" HorizontalAlignment="Right" VerticalAlignment="Center"
-                                    Visibility="{Binding CanManageMembers, Converter={StaticResource BoolToVisibilityConverter}}"
-                                    Command="{Binding OpenAddMemberCommand}">
+                                    Command="{Binding OpenAddMemberCommand}"
+                                    Visibility="{Binding IsLeader, Converter={StaticResource BoolToVisibilityConverter}}">
                                 <StackPanel Orientation="Horizontal">
                                     <materialDesign:PackIcon Kind="AccountPlus" Width="16" Height="16" VerticalAlignment="Center" Margin="0,0,6,0"/>
                                     <TextBlock Text="Thêm thành viên" VerticalAlignment="Center"/>
@@ -171,7 +171,7 @@
                                             <!-- Nút Xóa thành viên (ẩn với Thành viên/Khách) -->
                                             <Button Grid.Column="3" Background="Transparent" BorderThickness="0" Cursor="Hand" Padding="4"
                                                     ToolTip="Xóa khỏi dự án"
-                                                    Visibility="{Binding DataContext.CanManageMembers, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource BoolToVisibilityConverter}}"
+                                                    Visibility="{Binding DataContext.IsLeader, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource BoolToVisibilityConverter}}"
                                                     Command="{Binding DataContext.RemoveMemberCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                                     CommandParameter="{Binding}">
                                                 <materialDesign:PackIcon Kind="TrashCanOutline" Width="18" Height="18"

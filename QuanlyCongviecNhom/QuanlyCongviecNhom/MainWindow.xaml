@@ -25,13 +25,10 @@
         </DataTemplate>
 
         <DataTemplate DataType="{x:Type vm:TaskBoardViewModel}">
-<<<<<<< HEAD
             <!-- Nhúng trực tiếp KanbanView của C -->
             <views:KanbanView />
-=======
-            <views:KanbanView/>
->>>>>>> origin/feat/kanban-ui-v2
         </DataTemplate>
+     
 
         <DataTemplate DataType="{x:Type vm:CalendarViewModel}">
             <Grid Background="{DynamicResource BrushAppBackground}">
