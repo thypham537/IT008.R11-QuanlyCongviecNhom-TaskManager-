@@ -17,8 +17,8 @@ namespace QuanlyCongviecNhom.Data
             if (!optionsBuilder.IsConfigured)
             {
                 optionsBuilder
-                    .UseSqlServer("Server=MSI;Database=TaskManagerDB;Trusted_Connection=True;TrustServerCertificate=True;")
-                    .ConfigureWarnings(w => w.Ignore(Microsoft.EntityFrameworkCore.Diagnostics.RelationalEventId.PendingModelChangesWarning));
+                .UseSqlServer("Server=MSI;Database=TaskManagerDB;Trusted_Connection=True;TrustServerCertificate=True;")
+                .ConfigureWarnings(w => w.Ignore(Microsoft.EntityFrameworkCore.Diagnostics.RelationalEventId.PendingModelChangesWarning));
             }
         }
 

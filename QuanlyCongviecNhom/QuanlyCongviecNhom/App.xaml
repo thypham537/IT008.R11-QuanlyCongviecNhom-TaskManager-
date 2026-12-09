@@ -5,7 +5,7 @@
              xmlns:helpers="clr-namespace:QuanlyCongviecNhom.Helpers"
              xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
              xmlns:vm="clr-namespace:QuanlyCongviecNhom.ViewModels"
-xmlns:views="clr-namespace:QuanlyCongviecNhom.Views"
+             xmlns:views="clr-namespace:QuanlyCongviecNhom.Views"
              StartupUri="Views/LoginWindow.xaml">
     <Application.Resources>
         <ResourceDictionary>
@@ -17,7 +17,7 @@ xmlns:views="clr-namespace:QuanlyCongviecNhom.Views"
                 <ResourceDictionary Source="Resources/Styles.xaml"/>
             </ResourceDictionary.MergedDictionaries>
             <!-- Các Converter dùng chung cho toàn bộ ứng dụng -->
-            
+
             <helpers:BoolToVisibilityConverter x:Key="BoolToVisibilityConverter" />
             <helpers:StatusToColorConverter x:Key="StatusToColorConverter" />
             <helpers:DateToStringConverter x:Key="DateToStringConverter" />
@@ -27,5 +27,5 @@ xmlns:views="clr-namespace:QuanlyCongviecNhom.Views"
             </DataTemplate>
         </ResourceDictionary>
     </Application.Resources>
-    
+
 </Application>
