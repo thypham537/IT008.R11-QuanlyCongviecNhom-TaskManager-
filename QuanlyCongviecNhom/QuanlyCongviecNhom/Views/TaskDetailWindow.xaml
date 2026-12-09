@@ -187,7 +187,7 @@
             <DockPanel Grid.Row="0" Margin="0,0,0,20" Background="Transparent" MouseLeftButtonDown="Header_MouseLeftButtonDown">
                 <StackPanel>
                     <TextBlock Text="BẢNG PHÂN CÔNG" Style="{StaticResource EyebrowTextStyle}" Margin="0,0,0,4"/>
-                    <TextBlock Text="Thông tin công việc" FontSize="{StaticResource FontSizeLG}" FontWeight="Bold" Foreground="{DynamicResource BrushTextPrimary}"/>
+                    <TextBlock Text="{Binding WindowTitle}" FontSize="{StaticResource FontSizeLG}" FontWeight="Bold" Foreground="{DynamicResource BrushTextPrimary}"/>
                 </StackPanel>
 
                 <Button HorizontalAlignment="Right" VerticalAlignment="Top"
@@ -205,7 +205,8 @@
                 <TextBlock Text="TÊN CÔNG VIỆC *" Style="{StaticResource TableHeaderTextStyle}" Margin="0,0,0,6"/>
                 <TextBox x:Name="TxtTitle"
                          Style="{StaticResource ModernTextBoxStyle}"
-                         Tag="Nhập tên công việc..."/>
+                         Tag="Nhập tên công việc..."
+                         Text="{Binding Title, UpdateSourceTrigger=PropertyChanged}"/>
             </StackPanel>
 
             <!-- ================= NGƯỜI PHỤ TRÁCH & ĐỘ ƯU TIÊN ================= -->
@@ -218,20 +219,19 @@
 
                 <StackPanel Grid.Column="0">
                     <TextBlock Text="NGƯỜI PHỤ TRÁCH" Style="{StaticResource TableHeaderTextStyle}" Margin="0,0,0,6"/>
-                    <ComboBox x:Name="CboAssignee" Style="{StaticResource AssigneeComboBoxStyle}" SelectedIndex="0">
-                        <ComboBoxItem Content="Nguyễn Minh Anh"/>
-                        <ComboBoxItem Content="Trần Hoàng Nam"/>
-                        <ComboBoxItem Content="Lê Thu Hà"/>
+                    <ComboBox x:Name="CboAssignee" Style="{StaticResource AssigneeComboBoxStyle}" SelectedIndex="0"
+                              ItemsSource="{Binding ProjectMembers}"
+                              SelectedItem="{Binding SelectedAssignee}"
+                              DisplayMemberPath="HovaTen">
+                        
                     </ComboBox>
                 </StackPanel>
 
                 <StackPanel Grid.Column="2">
                     <TextBlock Text="MỨC ĐỘ ƯU TIÊN" Style="{StaticResource TableHeaderTextStyle}" Margin="0,0,0,6"/>
-                    <ComboBox x:Name="CboPriority" Style="{StaticResource PriorityComboBoxStyle}" SelectedIndex="2">
-                        <ComboBoxItem Content="Khẩn cấp"/>
-                        <ComboBoxItem Content="Cao"/>
-                        <ComboBoxItem Content="Trung bình"/>
-                        <ComboBoxItem Content="Thấp"/>
+                    <ComboBox x:Name="CboPriority" Style="{StaticResource PriorityComboBoxStyle}" SelectedIndex="2"
+                        ItemsSource="{Binding Priorities}"
+                        SelectedItem="{Binding SelectedPriority}">
                     </ComboBox>
                 </StackPanel>
             </Grid>
@@ -252,16 +252,17 @@
                                     BorderThickness="0" Background="Transparent"
                                     VerticalContentAlignment="Center"
                                     FontSize="{StaticResource FontSizeBody}"
-                                    Foreground="{DynamicResource BrushTextPrimary}"/>
+                                    Foreground="{DynamicResource BrushTextPrimary}"
+                                    SelectedDate="{Binding DueDate}"/>
                     </Border>
                 </StackPanel>
 
                 <StackPanel Grid.Column="2">
                     <TextBlock Text="TRẠNG THÁI" Style="{StaticResource TableHeaderTextStyle}" Margin="0,0,0,6"/>
-                    <ComboBox x:Name="CboStatus" Style="{StaticResource FormStatusComboBoxStyle}" SelectedIndex="0">
-                        <ComboBoxItem Content="Cần làm"/>
-                        <ComboBoxItem Content="Đang làm"/>
-                        <ComboBoxItem Content="Hoàn thành"/>
+                    <ComboBox x:Name="CboStatus" Style="{StaticResource FormStatusComboBoxStyle}" SelectedIndex="0"
+                              ItemsSource="{Binding Statuses}"
+                              SelectedItem="{Binding SelectedStatus}">
+                        
                     </ComboBox>
                 </StackPanel>
             </Grid>
@@ -276,9 +277,78 @@
                          AcceptsReturn="True"
                          VerticalContentAlignment="Top"
                          Height="90"
-                         VerticalScrollBarVisibility="Auto"/>
-            </StackPanel>
+                         VerticalScrollBarVisibility="Auto"
+                         Text="{Binding Description, UpdateSourceTrigger=PropertyChanged}"/>
+                <!-- ================= KHU VỰC BÌNH LUẬN TRONG TASK ================= -->
+                <Border x:Name="CommentSection" Margin="0,16,0,0" Padding="14"
+Background="#F8FAFC" BorderBrush="{DynamicResource BrushBorderLight}" BorderThickness="1" CornerRadius="12">
+                    <Border.Style>
+                        <Style TargetType="Border">
+                            <Setter Property="Visibility" Value="Collapsed"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsEditMode}" Value="True">
+                                    <Setter Property="Visibility" Value="Visible"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Border.Style>
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                            <materialDesign:PackIcon Kind="CommentMultipleOutline" Width="16" Height="16"
+                             Foreground="{DynamicResource BrushPrimary}" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                            <TextBlock Text="Bình luận &amp; Trao đổi" FontWeight="Bold" FontSize="{StaticResource FontSizeSM}"
+               Foreground="{DynamicResource BrushTextPrimary}"/>
+                        </StackPanel>
 
+                        <!-- Danh sách bình luận -->
+                        <ScrollViewer MaxHeight="160" VerticalScrollBarVisibility="Auto" Margin="0,0,0,10">
+                            <ItemsControl x:Name="IcComments">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Background="White" CornerRadius="10" Padding="10,8" Margin="0,0,0,6"
+                        BorderBrush="{DynamicResource BrushBorderLight}" BorderThickness="1">
+                                            <StackPanel>
+                                                <DockPanel Margin="0,0,0,4">
+                                                    <TextBlock Text="{Binding User.HovaTen, TargetNullValue='Thành viên'}"
+                                       FontWeight="SemiBold" FontSize="{StaticResource FontSizeXS}"
+                                       Foreground="{DynamicResource BrushPrimary}"/>
+                                                    <TextBlock Text="{Binding TgCmt, StringFormat='{}{0:HH:mm dd/MM/yyyy}'}"
+                                       FontSize="11" Foreground="{DynamicResource BrushTextMuted}"
+                                       HorizontalAlignment="Right"/>
+                                                </DockPanel>
+                                                <TextBlock Text="{Binding Noidung}" FontSize="{StaticResource FontSizeSM}"
+                                   Foreground="{DynamicResource BrushTextPrimary}" TextWrapping="Wrap"/>
+                                            </StackPanel>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+
+                        <!-- Ô nhập bình luận mới + Nút Gửi -->
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <TextBox x:Name="TxtNewComment" Grid.Column="0"
+             materialDesign:HintAssist.Hint="Viết bình luận cho công việc này..."
+             Style="{StaticResource MaterialDesignOutlinedTextBox}"
+             Padding="10,8" FontSize="{StaticResource FontSizeSM}" Margin="0,0,8,0"/>
+
+                            <Button Grid.Column="1" Click="BtnSendComment_Click"
+            Style="{StaticResource PrimaryButtonStyle}" Padding="14,8" Cursor="Hand">
+                                <StackPanel Orientation="Horizontal">
+                                    <materialDesign:PackIcon Kind="Send" Width="16" Height="16" VerticalAlignment="Center" Margin="0,0,4,0"/>
+                                    <TextBlock Text="Gửi" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Button>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+            
             <!-- ================= NÚT HỦY & LƯU ================= -->
             <StackPanel Grid.Row="5" Orientation="Horizontal" HorizontalAlignment="Right">
                 <Button Content="Hủy"
@@ -288,8 +358,10 @@
 
                 <Button Content="Lưu công việc"
                         Style="{StaticResource PrimaryButtonStyle}"
-                        Click="BtnSave_Click"/>
+                        Command="{Binding SaveCommand}"/>
             </StackPanel>
+
+            
         </Grid>
     </Border>
 </Window>

@@ -41,5 +41,14 @@ namespace QuanlyCongviecNhom.Models
         public ICollection<TaskItem> AssignedTasks { get; set; } = new List<TaskItem>();
         public ICollection<Comment> Comments { get; set; } = new List<Comment>();
         public ICollection<Notification> Notifications { get; set; } = new List<Notification>();
+
+        public override string ToString()
+        {
+            return HovaTen ?? TenUser ?? string.Empty;
+        }
     }
-}
+
+    
+  }
+
+    
