@@ -1,0 +1,105 @@
+﻿<Window x:Class="QuanlyCongviecNhom.Views.ProjectEditWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+        Title="Thông tin dự án"
+        Width="500" SizeToContent="Height"
+        WindowStartupLocation="CenterScreen"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        ResizeMode="NoResize"
+        FontFamily="{StaticResource FontMain}">
+
+    <Border Background="{DynamicResource BrushSurfaceCard}" CornerRadius="16" Padding="28" Margin="12"
+            BorderBrush="{DynamicResource BrushBorderLight}" BorderThickness="1">
+        <Border.Effect>
+            <DropShadowEffect BlurRadius="24" ShadowDepth="4" Direction="270" Color="#103266" Opacity="0.15"/>
+        </Border.Effect>
+
+        <StackPanel>
+            <!-- ==================== HEADER POPUP (Có thể giữ chuột kéo di chuyển) ==================== -->
+            <DockPanel Margin="0,0,0,18" Background="Transparent" MouseLeftButtonDown="Header_MouseLeftButtonDown">
+                <StackPanel>
+                    <TextBlock Text="QUẢN LÝ DỰ ÁN" Style="{StaticResource EyebrowTextStyle}" Margin="0,0,0,4"/>
+                    <TextBlock Text="{Binding FormTitle}" FontSize="{StaticResource FontSizeLG}" FontWeight="Bold"
+                               Foreground="{DynamicResource BrushTextPrimary}"/>
+                </StackPanel>
+
+                <!-- Nút X đóng popup -->
+                <Button HorizontalAlignment="Right" VerticalAlignment="Top" Width="32" Height="32" Padding="0"
+                        Background="Transparent" BorderThickness="0" Cursor="Hand"
+                        Command="{Binding CancelCommand}">
+                    <materialDesign:PackIcon Kind="Close" Width="18" Height="18" Foreground="{DynamicResource BrushTextMuted}"/>
+                </Button>
+            </DockPanel>
+
+            <!-- ==================== TÊN DỰ ÁN + VALIDATION ==================== -->
+            <TextBlock Text="TÊN DỰ ÁN *" Style="{StaticResource TableHeaderTextStyle}" Margin="0,0,0,6"/>
+            <TextBox x:Name="TxtTenProject"
+                     Style="{StaticResource ModernTextBoxStyle}"
+                     Tag="Nhập tên dự án..."
+                     Text="{Binding TenProject, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True}"/>
+            <!-- Hiện câu thông báo lỗi của INotifyDataErrorInfo ngay dưới ô nhập -->
+            <TextBlock Foreground="{DynamicResource BrushPriorityUrgentText}" FontSize="11.5" Margin="2,4,0,10"
+                       Text="{Binding ElementName=TxtTenProject, Path=(Validation.Errors)[0].ErrorContent}"/>
+
+            <!-- ==================== MÔ TẢ DỰ ÁN ==================== -->
+            <TextBlock Text="MÔ TẢ DỰ ÁN" Style="{StaticResource TableHeaderTextStyle}" Margin="0,0,0,6"/>
+            <TextBox Style="{StaticResource ModernTextBoxStyle}"
+                     Tag="Mô tả ngắn gọn mục tiêu của dự án..."
+                     Text="{Binding Mota, UpdateSourceTrigger=PropertyChanged}"
+                     Height="75" AcceptsReturn="True" TextWrapping="Wrap" VerticalContentAlignment="Top"
+                     Margin="0,0,0,14"/>
+
+            <!-- ==================== NGÀY BẮT ĐẦU & NGÀY KẾT THÚC ==================== -->
+            <Grid Margin="0,0,0,4">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="16"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Grid.Column="0">
+                    <TextBlock Text="NGÀY BẮT ĐẦU" Style="{StaticResource TableHeaderTextStyle}" Margin="0,0,0,6"/>
+                    <Border Background="{DynamicResource BrushInputBg}" BorderBrush="{DynamicResource BrushBorderDefault}"
+                            BorderThickness="1" CornerRadius="10" Height="40" Padding="10,0">
+                        <DatePicker SelectedDate="{Binding NgayBatDau}"
+                                    BorderThickness="0" Background="Transparent" VerticalContentAlignment="Center"/>
+                    </Border>
+                </StackPanel>
+
+                <StackPanel Grid.Column="2">
+                    <TextBlock Text="NGÀY KẾT THÚC" Style="{StaticResource TableHeaderTextStyle}" Margin="0,0,0,6"/>
+                    <Border Background="{DynamicResource BrushInputBg}" BorderBrush="{DynamicResource BrushBorderDefault}"
+                            BorderThickness="1" CornerRadius="10" Height="40" Padding="10,0">
+                        <DatePicker x:Name="DpKetThuc"
+                                    SelectedDate="{Binding NgayKetThuc, ValidatesOnNotifyDataErrors=True}"
+                                    BorderThickness="0" Background="Transparent" VerticalContentAlignment="Center"/>
+                    </Border>
+                </StackPanel>
+            </Grid>
+            <!-- Hiện thông báo lỗi ngày kết thúc <= ngày bắt đầu -->
+            <TextBlock Foreground="{DynamicResource BrushPriorityUrgentText}" FontSize="11.5" Margin="2,2,0,18"
+                       Text="{Binding ElementName=DpKetThuc, Path=(Validation.Errors)[0].ErrorContent}"/>
+
+            <!-- ==================== CÁC NÚT THAO TÁC ==================== -->
+            <DockPanel>
+                <!-- Nút Xóa: Chỉ hiện khi đang ở chế độ Chỉnh sửa (IsEditMode = true) -->
+                <Button Content="Xóa dự án"
+                        Foreground="{DynamicResource BrushPriorityUrgentText}"
+                        Style="{StaticResource SecondaryButtonStyle}"
+                        Visibility="{Binding IsEditMode, Converter={StaticResource BoolToVisibilityConverter}}"
+                        Command="{Binding DeleteCommand}"/>
+
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button Content="Hủy" Style="{StaticResource SecondaryButtonStyle}"
+                            Width="90" Margin="0,0,10,0"
+                            Command="{Binding CancelCommand}"/>
+                    <Button Content="Lưu dự án" Style="{StaticResource PrimaryButtonStyle}"
+                            Command="{Binding SaveCommand}"/>
+                </StackPanel>
+            </DockPanel>
+        </StackPanel>
+    </Border>
+</Window>

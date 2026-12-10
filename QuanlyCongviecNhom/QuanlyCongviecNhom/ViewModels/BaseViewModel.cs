@@ -10,6 +10,10 @@ namespace QuanlyCongviecNhom.ViewModels
     {
         public event PropertyChangedEventHandler? PropertyChanged;
 
+        // Cho phép mọi màn hình XAML bind trực tiếp để ẩn/hiện nút bấm theo quyền
+        public bool IsLeader => Services.UserSession.IsLeader;
+        public bool IsMember => Services.UserSession.IsMember;
+
         // Tự động lấy tên thuộc tính gọi hàm để báo cho giao diện (XAML) cập nhật
         protected void OnPropertyChanged([CallerMemberName] string? propertyName = null)
         {

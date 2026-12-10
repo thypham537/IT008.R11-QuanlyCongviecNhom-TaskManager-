@@ -5,6 +5,7 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
         xmlns:vm="clr-namespace:QuanlyCongviecNhom.ViewModels"
+        xmlns:views="clr-namespace:QuanlyCongviecNhom.Views"
         mc:Ignorable="d"
         Title="Flowdesk - Project Space" 
         Height="780" Width="1280"
@@ -12,30 +13,24 @@
         WindowStartupLocation="CenterScreen"
         FontFamily="{StaticResource FontMain}"
         Background="{DynamicResource BrushAppBackground}">
-
     <!-- Khai báo DataTemplate: Map từ ViewModel sang View tương ứng -->
     <Window.Resources>
         <!-- Khi Người A hoàn thành các UserControl View, bạn chỉ cần thay TextBlock bằng UserControl của A -->
         <DataTemplate DataType="{x:Type vm:ProjectListViewModel}">
-            <!-- Tạm thời hiển thị text test, sau này thay bằng <views:ProjectListView /> -->
-            <Grid Background="{DynamicResource BrushAppBackground}">
-                <TextBlock Text="ĐÂY LÀ VIEW: DANH SÁCH PROJECT" 
-                           FontSize="24" FontWeight="Bold" 
-                           Foreground="{DynamicResource BrushPrimary}"
-                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
-            </Grid>
+            <views:ProjectListView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:ProjectDetailViewModel}">
+            <views:ProjectDetailView />
         </DataTemplate>
 
         <DataTemplate DataType="{x:Type vm:TaskBoardViewModel}">
-            <Grid Background="{DynamicResource BrushAppBackground}">
-                <TextBlock Text="ĐÂY LÀ VIEW: BẢNG PHÂN CÔNG CÔNG VIỆC" 
-                           FontSize="24" FontWeight="Bold" 
-                           Foreground="{DynamicResource BrushPrimary}"
-                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
-            </Grid>
+            <!-- Nhúng trực tiếp KanbanView của C -->
+            <views:KanbanView />
         </DataTemplate>
+     
 
         <DataTemplate DataType="{x:Type vm:CalendarViewModel}">
+
             <Grid Background="{DynamicResource BrushAppBackground}">
                 <TextBlock Text="ĐÂY LÀ VIEW: LỊCH CÔNG VIỆC" 
                            FontSize="24" FontWeight="Bold" 
@@ -86,7 +81,7 @@
                     <!-- Nút 1: Dự án -->
                     <RadioButton Style="{StaticResource SidebarNavRadioButtonStyle}"
                                  GroupName="NavMenu"
-                                 IsChecked="True"
+                                 IsChecked="{Binding IsProjectsSelected, Mode=TwoWay}"
                                  Command="{Binding NavigateProjectsCommand}">
                         <StackPanel Orientation="Horizontal">
                             <materialDesign:PackIcon Kind="FolderOutline" Width="20" Height="20" Margin="0,0,12,0" VerticalAlignment="Center"/>
@@ -97,6 +92,7 @@
                     <!-- Nút 2: Bảng công việc -->
                     <RadioButton Style="{StaticResource SidebarNavRadioButtonStyle}"
                                  GroupName="NavMenu"
+                                 IsChecked="{Binding IsTaskBoardSelected, Mode=TwoWay}"
                                  Command="{Binding NavigateTaskBoardCommand}">
                         <StackPanel Orientation="Horizontal">
                             <materialDesign:PackIcon Kind="ViewDashboardOutline" Width="20" Height="20" Margin="0,0,12,0" VerticalAlignment="Center"/>
@@ -107,14 +103,25 @@
                     <!-- Nút 3: Lịch -->
                     <RadioButton Style="{StaticResource SidebarNavRadioButtonStyle}"
                                  GroupName="NavMenu"
+                                 IsChecked="{Binding IsCalendarSelected, Mode=TwoWay}"
                                  Command="{Binding NavigateCalendarCommand}">
                         <StackPanel Orientation="Horizontal">
                             <materialDesign:PackIcon Kind="CalendarMonthOutline" Width="20" Height="20" Margin="0,0,12,0" VerticalAlignment="Center"/>
                             <TextBlock Text="Lịch" VerticalAlignment="Center"/>
                         </StackPanel>
                     </RadioButton>
+                    <!-- Nút 4: Quản lý thành viên nhưng chỉ có trưởng nhóm mới có thể xem -->
+                    <RadioButton Style="{StaticResource SidebarNavRadioButtonStyle}"
+             GroupName="NavMenu"
+             Command="{Binding ShowUserManagementCommand}"
+             Visibility="{Binding IsLeader, Converter={StaticResource BoolToVisibilityConverter}}">
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon Kind="AccountGroupOutline" Width="20" Height="20" Margin="0,0,12,0" VerticalAlignment="Center"/>
+                            <TextBlock Text="Quản lý người dùng" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </RadioButton>
                 </StackPanel>
-
+               
                 <!-- 3. Footer: Profile User & Nút Đăng xuất -->
                 <Border Grid.Row="2" Background="{DynamicResource BrushSidebarHover}" CornerRadius="12" Padding="12,10">
                     <Grid>
