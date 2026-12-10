@@ -239,6 +239,7 @@ namespace QuanlyCongviecNhom.ViewModels
         public void LoadTasks()
         {
             _allTasks = _context.TaskItems
+                .AsNoTracking()
                 .Include(t => t.Assignee)
                 .Where(t => t.ProjectID == CurrentProjectId)
                 .OrderByDescending(t => t.Tgtaotask)
@@ -314,6 +315,7 @@ namespace QuanlyCongviecNhom.ViewModels
             {
                 taskInDb.Trangthai = task.Trangthai;
                 _context.SaveChanges();
+                _context.Entry(taskInDb).State = EntityState.Detached;
                 ApplyFilter();
                 UpdateProgress();
             }

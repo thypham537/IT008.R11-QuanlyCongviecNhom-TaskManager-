@@ -59,25 +59,17 @@ namespace QuanlyCongviecNhom.ViewModels
             set { _isSidebarVisible = value; OnPropertyChanged(); }
 
         }
-<<<<<<< HEAD
 
         // Thông tin người dùng hiển thị dưới góc trái
         public string CurrentUserName => Services.UserSession.CurrentUser?.HovaTen ?? "Tên của tài khoản";
         public string CurrentUserRole => Services.UserSession.CurrentUser?.Nhiemvu ?? "Thành viên";
-=======
-        public string CurrentUserName => UserSession.CurrentUser?.HovaTen ?? "Khách (Chế độ Test)";
-        public string CurrentUserRole => UserSession.CurrentUser?.Nhiemvu ?? "Thành viên";
->>>>>>> 8ea039dd9ed64743c4d68c600c795cb7b167e0c9
         public string UserAvatarLetter => string.IsNullOrEmpty(CurrentUserName) ? "U" : CurrentUserName.Substring(0, 1).ToUpper();
         public ICommand NavigateProjectsCommand { get; }
         public ICommand NavigateTaskBoardCommand { get; }
         public ICommand NavigateCalendarCommand { get; }
         public ICommand LogoutCommand { get; }
         public ICommand NavigateProfileCommand { get; }
-<<<<<<< HEAD
         public ICommand ShowUserManagementCommand { get; }
-=======
->>>>>>> 8ea039dd9ed64743c4d68c600c795cb7b167e0c9
         public MainWindowViewModel()
         {
             NavigateProjectsCommand = new RelayCommand(_ => OpenProjectList());
@@ -85,7 +77,6 @@ namespace QuanlyCongviecNhom.ViewModels
             NavigateCalendarCommand = new RelayCommand(_ => { IsSidebarVisible = true; CurrentView = new CalendarViewModel(); });
             NavigateProfileCommand = new RelayCommand(_ => { IsSidebarVisible = false; CurrentView = new ProfileViewModel(); });
             LogoutCommand = new RelayCommand(_ => ExecuteLogout());
-<<<<<<< HEAD
             // Mặc định khi mở app sẽ vào màn hình Danh sách Project đầu tiên
             CurrentView = new ProjectListViewModel();
 
@@ -97,9 +88,7 @@ namespace QuanlyCongviecNhom.ViewModels
                 if (IsLeader)
                     CurrentView = new UserManagementViewModel();
             });
-=======
             OpenProjectList();
->>>>>>> 8ea039dd9ed64743c4d68c600c795cb7b167e0c9
         }
         private void ExecuteLogout()
         {
