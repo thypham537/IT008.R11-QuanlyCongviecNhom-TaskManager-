@@ -175,7 +175,8 @@
             <!-- ================= HÀNG 0: THANH ĐIỀU HƯỚNG & TRẠNG THÁI LƯU ================= -->
             <DockPanel Grid.Row="0" Margin="0,0,0,16">
                 <Button Background="Transparent" BorderThickness="0" Padding="0" Cursor="Hand"
-                        HorizontalAlignment="Left" VerticalAlignment="Center">
+                        HorizontalAlignment="Left" VerticalAlignment="Center"
+                        Command="{Binding DataContext.NavigateProjectsCommand, RelativeSource={RelativeSource AncestorType=Window}}">
                     <StackPanel Orientation="Horizontal">
                         <materialDesign:PackIcon Kind="ChevronLeft" Width="18" Height="18"
                                                  Foreground="{DynamicResource BrushPrimary}" VerticalAlignment="Center" Margin="0,0,4,0"/>

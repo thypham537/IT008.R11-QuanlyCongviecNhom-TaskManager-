@@ -15,10 +15,8 @@ namespace QuanlyCongviecNhom.ViewModels
 {
     public class TaskBoardViewModel : BaseViewModel
     {
-
         private readonly AppDbContext _context;
         public int CurrentProjectId { get; set; }
-        public bool IsLeader => Services.UserSession.IsLeader;
 
         private List<TaskItem> _allTasks = new List<TaskItem>();
 
