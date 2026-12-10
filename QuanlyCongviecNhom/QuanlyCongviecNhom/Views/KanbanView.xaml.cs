@@ -17,7 +17,7 @@ namespace QuanlyCongviecNhom.Views
         public KanbanView()
         {
             InitializeComponent();
-            this.DataContext = new ViewModels.BaseViewModel();
+            
         }
 
         private void CboRowStatus_SelectionChanged(object sender, SelectionChangedEventArgs e)

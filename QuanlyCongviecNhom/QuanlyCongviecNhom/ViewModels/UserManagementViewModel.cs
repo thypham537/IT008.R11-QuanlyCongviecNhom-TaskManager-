@@ -37,6 +37,7 @@ namespace QuanlyCongviecNhom.ViewModels
         public List<string> RoleFilters { get; } = new List<string> { "Tất cả", "Leader", "Member" };
         public List<string> EditableRoles { get; } = new List<string> { "Leader", "Member" };
 
+
         public string? SelectedRoleFilter
         {
             get => _selectedRoleFilter;
@@ -70,6 +71,7 @@ namespace QuanlyCongviecNhom.ViewModels
 
         public void LoadUsers()
         {
+
             try
             {
                 using (var db = new AppDbContext())

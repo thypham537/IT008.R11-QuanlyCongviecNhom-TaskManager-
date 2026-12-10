@@ -157,20 +157,31 @@ namespace QuanlyCongviecNhom.ViewModels
         public TaskBoardViewModel(int projectId)
         {
             _context = new AppDbContext();
-            CurrentProjectId = projectId;
+
+            if (!DesignerProperties.GetIsInDesignMode(new DependencyObject()))
+            {
+                if (projectId <= 0)
+                {
+                    var firstProject = _context.Projects.FirstOrDefault();
+                    CurrentProjectId = firstProject != null ? firstProject.ProjectID : 0;
+                }
+                else
+                {
+                    CurrentProjectId = projectId;
+                }
+            }
 
             AddTaskCommand = new RelayCommand(ExecuteAddTask);
             EditTaskCommand = new RelayCommand(ExecuteEditTask);
             DeleteTaskCommand = new RelayCommand(ExecuteDeleteTask);
             ResetFilterCommand = new RelayCommand(ExecuteResetFilter);
 
-            if (!DesignerProperties.GetIsInDesignMode(new DependencyObject()))
+            if (!DesignerProperties.GetIsInDesignMode(new DependencyObject()) && CurrentProjectId > 0)
             {
                 LoadProjectInfo();
                 LoadTasks();
             }
         }
-
         public void LoadProjectInfo()
         {
             var project = _context.Projects.FirstOrDefault(p => p.ProjectID == CurrentProjectId);
@@ -353,10 +364,25 @@ namespace QuanlyCongviecNhom.ViewModels
 
         private void ExecuteAddTask(object? parameter)
         {
-            var dialog = new TaskDetailWindow(CurrentProjectId);
-            if (dialog.ShowDialog() == true)
+            if (!IsLeader) return;
+
+            if (CurrentProjectId <= 0)
             {
-                LoadTasks();
+                MessageBox.Show("Chưa có dự án nào trong hệ thống. Vui lòng tạo dự án trước khi thêm công việc!", "Thông báo", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+
+            try
+            {
+                var dialog = new TaskDetailWindow(CurrentProjectId);
+                if (dialog.ShowDialog() == true)
+                {
+                    LoadTasks();
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Lỗi khi mở cửa sổ thêm công việc: {ex.Message}", "Lỗi", MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
 

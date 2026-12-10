@@ -73,7 +73,8 @@
                             <Button Width="26" Height="26" Padding="0" Background="Transparent" BorderThickness="0" Cursor="Hand"
                                     ToolTip="Xóa công việc"
                                     Command="{Binding DataContext.DeleteTaskCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                    CommandParameter="{Binding}">
+                                    CommandParameter="{Binding}"
+                                    Visibility="{Binding DataContext.IsLeader, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource BoolToVisConverter}}">
                                 <materialDesign:PackIcon Kind="TrashCanOutline" Width="15" Height="15" Foreground="#EF4444"/>
                             </Button>
                         </StackPanel>
@@ -904,7 +905,8 @@
                                                 <Button Width="32" Height="32" Padding="0" Background="Transparent" BorderThickness="0" Cursor="Hand"
                                                         Margin="4,0,0,0" ToolTip="Xóa công việc"
                                                         Command="{Binding DataContext.DeleteTaskCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                                        CommandParameter="{Binding}">
+                                                        CommandParameter="{Binding}"
+                                                        Visibility="{Binding DataContext.IsLeader, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource BoolToVisConverter}}">
                                                     <materialDesign:PackIcon Kind="TrashCanOutline" Width="17" Height="17" Foreground="#EF4444"/>
                                                 </Button>
                                             </StackPanel>

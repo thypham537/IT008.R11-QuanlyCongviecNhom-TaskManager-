@@ -65,5 +65,46 @@
                 </Button>
             </Grid>
         </Border>
+        <!-- HÀNG 2: BẢNG DANH SÁCH THÀNH VIÊN -->
+        <Border Grid.Row="2" Style="{StaticResource SurfaceCardStyle}" Padding="0">
+            <DataGrid ItemsSource="{Binding FilteredUsers}"
+              AutoGenerateColumns="False"
+              CanUserAddRows="False"
+              IsReadOnly="True"
+              HeadersVisibility="Column"
+              GridLinesVisibility="Horizontal"
+              BorderThickness="0"
+              Background="Transparent"
+              RowHeight="52">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="HỌ VÀ TÊN" Binding="{Binding HovaTen}" Width="1.5*"/>
+                    <DataGridTextColumn Header="TÊN ĐĂNG NHẬP" Binding="{Binding TenUser}" Width="1.2*"/>
+                    <DataGridTextColumn Header="EMAIL" Binding="{Binding Email}" Width="1.8*"/>
+                    <DataGridTemplateColumn Header="VAI TRÒ" Width="160">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <ComboBox ItemsSource="{Binding DataContext.EditableRoles, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                  SelectedItem="{Binding Nhiemvu, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                  Width="130" VerticalAlignment="Center"/>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                    <DataGridTemplateColumn Header="THAO TÁC" Width="140">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                    <Button Style="{StaticResource PrimaryButtonStyle}" Content="Lưu" Height="32" Padding="12,0" Margin="0,0,6,0"
+                                    Command="{Binding DataContext.SaveRoleCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                    CommandParameter="{Binding}"/>
+                                    <Button Style="{StaticResource SecondaryButtonStyle}" Content="Xóa" Height="32" Padding="12,0" Foreground="#EF4444"
+                                    Command="{Binding DataContext.DeleteUserCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                    CommandParameter="{Binding}"/>
+                                </StackPanel>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                </DataGrid.Columns>
+            </DataGrid>
+        </Border>
     </Grid>
 </UserControl>
