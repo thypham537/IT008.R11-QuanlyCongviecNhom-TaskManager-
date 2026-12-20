@@ -8,7 +8,6 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 
-
 namespace QuanlyCongviecNhom.ViewModels
 {
     public class MainWindowViewModel : BaseViewModel
@@ -29,14 +28,13 @@ namespace QuanlyCongviecNhom.ViewModels
                     OnPropertyChanged(nameof(CurrentUserName));
                     OnPropertyChanged(nameof(CurrentUserRole));
                     OnPropertyChanged(nameof(UserAvatarLetter));
-                    // Tự động đồng bộ nút đang sáng trên Sidebar theo CurrentView
                     OnPropertyChanged(nameof(IsProjectsSelected));
                     OnPropertyChanged(nameof(IsTaskBoardSelected));
                     OnPropertyChanged(nameof(IsCalendarSelected));
                 }
             }
         }
-        // 3 property điều khiển trạng thái sáng của menu Sidebar (dùng set rỗng để TwoWay binding không bị WPF ghi đè)
+
         public bool IsProjectsSelected
         {
             get => CurrentView is ProjectListViewModel || CurrentView is ProjectDetailViewModel;
@@ -52,24 +50,25 @@ namespace QuanlyCongviecNhom.ViewModels
             get => CurrentView is CalendarViewModel;
             set { }
         }
+
         private bool _isSidebarVisible = true;
         public bool IsSidebarVisible
         {
             get => _isSidebarVisible;
-            set { _isSidebarVisible = value; OnPropertyChanged(); }
-
+            set => SetProperty(ref _isSidebarVisible, value);
         }
 
-        // Thông tin người dùng hiển thị dưới góc trái
-        public string CurrentUserName => Services.UserSession.CurrentUser?.HovaTen ?? "Tên của tài khoản";
-        public string CurrentUserRole => Services.UserSession.CurrentUser?.Nhiemvu ?? "Thành viên";
+        public string CurrentUserName => UserSession.CurrentUser?.HovaTen ?? "Tên của tài khoản";
+        public string CurrentUserRole => UserSession.CurrentUser?.Nhiemvu ?? "Thành viên";
         public string UserAvatarLetter => string.IsNullOrEmpty(CurrentUserName) ? "U" : CurrentUserName.Substring(0, 1).ToUpper();
+
         public ICommand NavigateProjectsCommand { get; }
         public ICommand NavigateTaskBoardCommand { get; }
         public ICommand NavigateCalendarCommand { get; }
         public ICommand LogoutCommand { get; }
         public ICommand NavigateProfileCommand { get; }
         public ICommand ShowUserManagementCommand { get; }
+
         public MainWindowViewModel()
         {
             NavigateProjectsCommand = new RelayCommand(_ => OpenProjectList());
@@ -77,19 +76,19 @@ namespace QuanlyCongviecNhom.ViewModels
             NavigateCalendarCommand = new RelayCommand(_ => { IsSidebarVisible = true; CurrentView = new CalendarViewModel(); });
             NavigateProfileCommand = new RelayCommand(_ => { IsSidebarVisible = false; CurrentView = new ProfileViewModel(); });
             LogoutCommand = new RelayCommand(_ => ExecuteLogout());
-            // Mặc định khi mở app sẽ vào màn hình Danh sách Project đầu tiên
-            CurrentView = new ProjectListViewModel();
-
-            NavigateProfileCommand = new RelayCommand(_ => CurrentView = new ProfileViewModel());
-
-            //Chuyển sang màn hình
             ShowUserManagementCommand = new RelayCommand(_ =>
             {
                 if (IsLeader)
+                {
+                    IsSidebarVisible = true;
                     CurrentView = new UserManagementViewModel();
+                }
             });
+
+            // Mặc định khi mở app sẽ vào màn hình Danh sách Project đầu tiên
             OpenProjectList();
         }
+
         private void ExecuteLogout()
         {
             var result = MessageBox.Show(
@@ -98,12 +97,14 @@ namespace QuanlyCongviecNhom.ViewModels
                 MessageBoxButton.YesNo,
                 MessageBoxImage.Question);
             if (result != MessageBoxResult.Yes) return;
+
             UserSession.Clear();
             var loginWindow = new Views.LoginWindow();
             loginWindow.Show();
             Application.Current.Windows.OfType<Window>()
                 .FirstOrDefault(w => w is MainWindow)?.Close();
         }
+
         private void OpenProjectList()
         {
             IsSidebarVisible = true;
@@ -111,6 +112,7 @@ namespace QuanlyCongviecNhom.ViewModels
             vm.NavigateToDetail = OpenProjectDetail;
             CurrentView = vm;
         }
+
         private void OpenProjectDetail(int projectId)
         {
             IsSidebarVisible = true;
@@ -124,6 +126,7 @@ namespace QuanlyCongviecNhom.ViewModels
             };
             CurrentView = detailVm;
         }
+
         private void OpenTaskBoardFromSidebar()
         {
             IsSidebarVisible = true;
@@ -131,7 +134,6 @@ namespace QuanlyCongviecNhom.ViewModels
             try
             {
                 using var db = new AppDbContext();
-                // Ưu tiên dự án vừa xem gần nhất; nếu chưa xem thì lấy dự án mới nhất đang có trong DB
                 if (_lastProjectId.HasValue && db.Projects.Any(p => p.ProjectID == _lastProjectId.Value))
                 {
                     targetProjectId = _lastProjectId.Value;
@@ -147,6 +149,7 @@ namespace QuanlyCongviecNhom.ViewModels
             catch
             {
             }
+
             if (targetProjectId == 0)
             {
                 MessageBox.Show("Chưa có dự án nào trong cơ sở dữ liệu. Vui lòng tạo dự án trước!",

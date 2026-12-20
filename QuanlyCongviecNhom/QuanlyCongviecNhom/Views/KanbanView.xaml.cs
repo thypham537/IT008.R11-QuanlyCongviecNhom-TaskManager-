@@ -119,10 +119,6 @@ namespace QuanlyCongviecNhom.Views
                 source = VisualTreeHelper.GetParent(source);
             }
             return false;
-        }
-
-        private void ComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
-        {
 
         }
     }

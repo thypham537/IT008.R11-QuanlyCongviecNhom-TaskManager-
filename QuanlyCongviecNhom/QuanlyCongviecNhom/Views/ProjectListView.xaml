@@ -28,7 +28,8 @@
                 <!-- Nút + Tạo project (Gắn Command, không dùng Click code-behind) -->
                 <Button Style="{StaticResource PrimaryButtonStyle}"
                         HorizontalAlignment="Right" VerticalAlignment="Center"
-                        Command="{Binding CreateProjectCommand}">
+                        Command="{Binding CreateProjectCommand}"
+                        Visibility="{Binding IsLeader, Converter={StaticResource BoolToVisibilityConverter}}">
                     <StackPanel Orientation="Horizontal">
                         <materialDesign:PackIcon Kind="Plus" Width="18" Height="18" VerticalAlignment="Center" Margin="0,0,6,0"/>
                         <TextBlock Text="Tạo project" VerticalAlignment="Center"/>
@@ -190,7 +191,8 @@
                                             <Button Width="34" Height="34" Padding="0" Margin="0,0,6,0" Cursor="Hand"
                                                     Background="Transparent" BorderThickness="0" ToolTip="Chỉnh sửa dự án"
                                                     Command="{Binding DataContext.EditProjectCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                                    CommandParameter="{Binding}">
+                                                    CommandParameter="{Binding}"
+                                                   Visibility="{Binding DataContext.IsLeader, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource BoolToVisibilityConverter}}">
                                                 <materialDesign:PackIcon Kind="PencilOutline" Width="18" Height="18" Foreground="{DynamicResource BrushTextSecondary}"/>
                                             </Button>
 
@@ -198,7 +200,8 @@
                                             <Button Width="34" Height="34" Padding="0" Margin="0,0,10,0" Cursor="Hand"
                                                     Background="Transparent" BorderThickness="0" ToolTip="Xóa dự án"
                                                     Command="{Binding DataContext.DeleteProjectCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                                    CommandParameter="{Binding}">
+                                                    CommandParameter="{Binding}"
+                                                    Visibility="{Binding DataContext.IsLeader, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource BoolToVisibilityConverter}}">
                                                 <materialDesign:PackIcon Kind="TrashCanOutline" Width="18" Height="18" Foreground="{DynamicResource BrushPriorityUrgentText}"/>
                                             </Button>
 
