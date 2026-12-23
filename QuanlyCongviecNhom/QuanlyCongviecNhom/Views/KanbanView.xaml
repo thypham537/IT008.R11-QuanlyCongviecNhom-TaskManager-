@@ -171,6 +171,7 @@
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
 
             <!-- ================= HÀNG 0: THANH ĐIỀU HƯỚNG & TRẠNG THÁI LƯU ================= -->
@@ -325,7 +326,7 @@
                             </RadioButton>
                         </StackPanel>
                     </Border>
-
+                   
                     <Button Style="{StaticResource PrimaryButtonStyle}"
                             VerticalAlignment="Center"
                             Command="{Binding AddTaskCommand}"
@@ -918,6 +919,55 @@
                     </StackPanel>
                 </ScrollViewer>
             </Border>
+            <!-- ================= HÀNG 5: THANH XUẤT BÁO CÁO Ở CUỐI TRANG ================= -->
+            <DockPanel Grid.Row="5" Margin="0,20,0,4">
+                <TextBlock Text="Xuất toàn bộ danh sách công việc của dự án ra file:"
+               FontSize="{StaticResource FontSizeSM}"
+               Foreground="{DynamicResource BrushTextMuted}"
+               VerticalAlignment="Center"/>
+
+                <Border Background="White"
+            BorderBrush="{DynamicResource BrushBorderLight}"
+            BorderThickness="1"
+            CornerRadius="12"
+            Padding="4"
+            HorizontalAlignment="Right">
+                    <StackPanel Orientation="Horizontal">
+                        <Button Background="Transparent"
+                    BorderThickness="0"
+                    Padding="14,6"
+                    Height="32"
+                    Cursor="Hand"
+                    ToolTip="Xuất báo cáo Excel (.xlsx)"
+                    Command="{Binding ExportExcelCommand}">
+                            <StackPanel Orientation="Horizontal">
+                                <materialDesign:PackIcon Kind="FileExcelOutline" Width="16" Height="16"
+                                             Foreground="#16A34A" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                <TextBlock Text="Xuất Excel" FontSize="{StaticResource FontSizeSM}" FontWeight="SemiBold"
+                               Foreground="{DynamicResource BrushTextSecondary}" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+
+                        <Border Width="1" Background="{DynamicResource BrushBorderLight}" Margin="2,4"/>
+
+                        <Button Background="Transparent"
+                    BorderThickness="0"
+                    Padding="14,6"
+                    Height="32"
+                    Cursor="Hand"
+                    ToolTip="Xuất báo cáo PDF (.pdf)"
+                    Command="{Binding ExportPdfCommand}">
+                            <StackPanel Orientation="Horizontal">
+                                <materialDesign:PackIcon Kind="FilePdfBox" Width="16" Height="16"
+                                             Foreground="#DC2626" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                <TextBlock Text="Xuất PDF" FontSize="{StaticResource FontSizeSM}" FontWeight="SemiBold"
+                               Foreground="{DynamicResource BrushTextSecondary}" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                </Border>
+            </DockPanel>
+
         </Grid>
     </ScrollViewer>
 </UserControl>

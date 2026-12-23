@@ -2,6 +2,7 @@
 using QuanlyCongviecNhom.Data;
 using QuanlyCongviecNhom.Helpers;
 using QuanlyCongviecNhom.Models;
+using QuanlyCongviecNhom.Services;
 using QuanlyCongviecNhom.Views;
 using System;
 using System.Collections.Generic;
@@ -151,6 +152,8 @@ namespace QuanlyCongviecNhom.ViewModels
         public ICommand EditTaskCommand { get; }
         public ICommand DeleteTaskCommand { get; }
         public ICommand ResetFilterCommand { get; }
+        public ICommand ExportExcelCommand { get; } 
+        public ICommand ExportPdfCommand { get; }
 
         public TaskBoardViewModel() : this(1) { }
 
@@ -175,6 +178,8 @@ namespace QuanlyCongviecNhom.ViewModels
             EditTaskCommand = new RelayCommand(ExecuteEditTask);
             DeleteTaskCommand = new RelayCommand(ExecuteDeleteTask);
             ResetFilterCommand = new RelayCommand(ExecuteResetFilter);
+            ExportExcelCommand = new RelayCommand(_ => ExportService.ExportTasksToExcel(ProjectName, _allTasks)); 
+            ExportPdfCommand = new RelayCommand(_ => ExportService.ExportTasksToPdf(ProjectName, _allTasks));   
 
             if (!DesignerProperties.GetIsInDesignMode(new DependencyObject()) && CurrentProjectId > 0)
             {
