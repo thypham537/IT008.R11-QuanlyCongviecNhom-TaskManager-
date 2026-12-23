@@ -8,19 +8,24 @@
     <Grid Margin="32,24">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
+            <!-- Hàng 0: Tiêu đề -->
             <RowDefinition Height="Auto"/>
+            <!-- Hàng 1: Thanh tìm kiếm -->
             <RowDefinition Height="*"/>
+            <!-- Hàng 2: Bảng danh sách thành viên -->
+            <RowDefinition Height="Auto"/>
+            <!-- Hàng 3: 2 nút Sao lưu / Phục hồi -->
         </Grid.RowDefinitions>
 
-        <!-- HÀNG 0: TIÊU ĐỀ TRANG (ĐỨNG RIÊNG CHO THOÁNG) -->
+        <!-- HÀNG 0: TIÊU ĐỀ TRANG -->
         <StackPanel Grid.Row="0" Margin="0,0,0,20">
             <TextBlock Text="QUẢN TRỊ HỆ THỐNG" FontSize="{StaticResource FontSizeXS}" FontWeight="Bold"
-               Foreground="{DynamicResource BrushPrimary}" Margin="0,0,0,4"/>
+                       Foreground="{DynamicResource BrushPrimary}" Margin="0,0,0,4"/>
             <TextBlock Text="Quản lý thành viên trong nhóm" FontSize="{StaticResource FontSizeTitle}" FontWeight="Bold"
-               Foreground="{DynamicResource BrushTextPrimary}"/>
+                       Foreground="{DynamicResource BrushTextPrimary}"/>
         </StackPanel>
 
-        <!-- HÀNG 1: THANH TÌM KIẾM, LỌC & NÚT THAO TÁC CÙNG 1 HÀNG -->
+        <!-- HÀNG 1: THANH TÌM KIẾM, LỌC & NÚT THAO TÁC -->
         <Border Grid.Row="1" Style="{StaticResource SurfaceCardStyle}" Padding="16" Margin="0,0,0,18">
             <Grid>
                 <Grid.ColumnDefinitions>
@@ -31,61 +36,56 @@
                 </Grid.ColumnDefinitions>
 
                 <TextBox Grid.Column="0"
-                 Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
-                 materialDesign:HintAssist.Hint="Tìm theo họ tên, tên đăng nhập hoặc email..."
-                 Style="{StaticResource MaterialDesignOutlinedTextBox}"
-                 Margin="0,0,12,0" VerticalAlignment="Center"/>
+                         Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+                         materialDesign:HintAssist.Hint="Tìm theo họ tên, tên đăng nhập hoặc email..."
+                         Style="{StaticResource MaterialDesignOutlinedTextBox}"
+                         Margin="0,0,12,0" VerticalAlignment="Center"/>
 
                 <ComboBox Grid.Column="1"
-                  ItemsSource="{Binding RoleFilters}"
-                  SelectedItem="{Binding SelectedRoleFilter}"
-                  materialDesign:HintAssist.Hint="Lọc vai trò"
-                  materialDesign:HintAssist.IsFloating="False"
-                  Style="{StaticResource MaterialDesignOutlinedComboBox}"
-                  Margin="0,0,12,0" VerticalAlignment="Center"/>
+                          ItemsSource="{Binding RoleFilters}"
+                          SelectedItem="{Binding SelectedRoleFilter}"
+                          materialDesign:HintAssist.Hint="Lọc vai trò"
+                          materialDesign:HintAssist.IsFloating="False"
+                          Style="{StaticResource MaterialDesignOutlinedComboBox}"
+                          Margin="0,0,12,0" VerticalAlignment="Center"/>
 
                 <Button Grid.Column="2"
-                Style="{StaticResource PrimaryButtonStyle}"
-                Command="{Binding SearchCommand}"
-                Height="46" Margin="0,0,10,0" VerticalAlignment="Center">
-                    <StackPanel Orientation="Horizontal">
-                        <materialDesign:PackIcon Kind="Magnify" Width="18" Height="18" VerticalAlignment="Center" Margin="0,0,6,0"/>
-                       
-                    </StackPanel>
+                        Style="{StaticResource PrimaryButtonStyle}"
+                        Command="{Binding SearchCommand}"
+                        Height="46" Margin="0,0,10,0" VerticalAlignment="Center">
+                    <materialDesign:PackIcon Kind="Magnify" Width="18" Height="18" VerticalAlignment="Center"/>
                 </Button>
 
                 <Button Grid.Column="3"
-                Style="{StaticResource SecondaryButtonStyle}"
-                Command="{Binding RefreshCommand}"
-                Height="46" VerticalAlignment="Center">
-                    <StackPanel Orientation="Horizontal">
-                        <materialDesign:PackIcon Kind="Refresh" Width="18" Height="18" VerticalAlignment="Center" Margin="0,0,6,0"/>
-                       
-                    </StackPanel>
+                        Style="{StaticResource SecondaryButtonStyle}"
+                        Command="{Binding RefreshCommand}"
+                        Height="46" VerticalAlignment="Center">
+                    <materialDesign:PackIcon Kind="Refresh" Width="18" Height="18" VerticalAlignment="Center"/>
                 </Button>
             </Grid>
         </Border>
+
         <!-- HÀNG 2: BẢNG DANH SÁCH THÀNH VIÊN -->
         <Border Grid.Row="2" Style="{StaticResource SurfaceCardStyle}" Padding="0">
             <DataGrid ItemsSource="{Binding FilteredUsers}"
-              AutoGenerateColumns="False"
-              CanUserAddRows="False"
-              IsReadOnly="True"
-              HeadersVisibility="Column"
-              GridLinesVisibility="Horizontal"
-              BorderThickness="0"
-              Background="Transparent"
-              RowHeight="52">
+                      AutoGenerateColumns="False"
+                      CanUserAddRows="False"
+                      IsReadOnly="True"
+                      HeadersVisibility="Column"
+                      GridLinesVisibility="Horizontal"
+                      BorderThickness="0"
+                      Background="Transparent"
+                      RowHeight="52">
                 <DataGrid.Columns>
                     <DataGridTextColumn Header="HỌ VÀ TÊN" Binding="{Binding HovaTen}" Width="1.5*"/>
-                    <DataGridTextColumn Header="TÊN ĐĂNG NHẬP" Binding="{Binding TenUser}" Width="1.2*"/>
+                    <DataGridTextColumn Header="TÊN ĐĂNG NHẬP" Binding="{Binding TenDangNhap}" Width="1.2*"/>
                     <DataGridTextColumn Header="EMAIL" Binding="{Binding Email}" Width="1.8*"/>
                     <DataGridTemplateColumn Header="VAI TRÒ" Width="160">
                         <DataGridTemplateColumn.CellTemplate>
                             <DataTemplate>
-                                <ComboBox ItemsSource="{Binding DataContext.EditableRoles, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                  SelectedItem="{Binding Nhiemvu, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                  Width="130" VerticalAlignment="Center"/>
+                                <ComboBox ItemsSource="{Binding DataContext.RoleOptions, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                          SelectedItem="{Binding Nhiemvu, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                          Width="130" VerticalAlignment="Center"/>
                             </DataTemplate>
                         </DataGridTemplateColumn.CellTemplate>
                     </DataGridTemplateColumn>
@@ -94,11 +94,11 @@
                             <DataTemplate>
                                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                                     <Button Style="{StaticResource PrimaryButtonStyle}" Content="Lưu" Height="32" Padding="12,0" Margin="0,0,6,0"
-                                    Command="{Binding DataContext.SaveRoleCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                    CommandParameter="{Binding}"/>
+                                            Command="{Binding DataContext.SaveRoleCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                            CommandParameter="{Binding}"/>
                                     <Button Style="{StaticResource SecondaryButtonStyle}" Content="Xóa" Height="32" Padding="12,0" Foreground="#EF4444"
-                                    Command="{Binding DataContext.DeleteUserCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                    CommandParameter="{Binding}"/>
+                                            Command="{Binding DataContext.DeleteUserCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                            CommandParameter="{Binding}"/>
                                 </StackPanel>
                             </DataTemplate>
                         </DataGridTemplateColumn.CellTemplate>
@@ -106,5 +106,56 @@
                 </DataGrid.Columns>
             </DataGrid>
         </Border>
+
+        <!-- HÀNG 3: 2 NÚT SAO LƯU & PHỤC HỒI TÁCH RIÊNG -->
+        <StackPanel Grid.Row="3"
+                    Orientation="Horizontal"
+                    HorizontalAlignment="Right"
+                    Margin="0,16,0,0">
+
+            <!-- Nút Sao lưu DB -->
+            <Button Height="36"
+                    Padding="14,0"
+                    Margin="0,0,10,0"
+                    Background="White"
+                    BorderBrush="{DynamicResource BrushPrimary}"
+                    BorderThickness="1"
+                    Cursor="Hand"
+                    Command="{Binding BackupCommand}">
+                <Button.Resources>
+                    <Style TargetType="Border">
+                        <Setter Property="CornerRadius" Value="10"/>
+                    </Style>
+                </Button.Resources>
+                <StackPanel Orientation="Horizontal">
+                    <materialDesign:PackIcon Kind="DatabaseExportOutline" Width="16" Height="16"
+                                             Foreground="{DynamicResource BrushPrimary}" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                    <TextBlock Text="Sao lưu DB" FontSize="{StaticResource FontSizeSM}" FontWeight="SemiBold"
+                               Foreground="{DynamicResource BrushPrimary}" VerticalAlignment="Center"/>
+                </StackPanel>
+            </Button>
+
+            <!-- Nút Phục hồi DB -->
+            <Button Height="36"
+                    Padding="14,0"
+                    Background="White"
+                    BorderBrush="#D97706"
+                    BorderThickness="1"
+                    Cursor="Hand"
+                    Command="{Binding RestoreCommand}">
+                <Button.Resources>
+                    <Style TargetType="Border">
+                        <Setter Property="CornerRadius" Value="10"/>
+                    </Style>
+                </Button.Resources>
+                <StackPanel Orientation="Horizontal">
+                    <materialDesign:PackIcon Kind="DatabaseImportOutline" Width="16" Height="16"
+                                             Foreground="#D97706" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                    <TextBlock Text="Phục hồi DB" FontSize="{StaticResource FontSizeSM}" FontWeight="SemiBold"
+                               Foreground="#D97706" VerticalAlignment="Center"/>
+                </StackPanel>
+            </Button>
+
+        </StackPanel>
     </Grid>
 </UserControl>
