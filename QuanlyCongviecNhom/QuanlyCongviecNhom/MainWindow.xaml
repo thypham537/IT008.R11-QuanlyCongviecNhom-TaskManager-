@@ -7,27 +7,26 @@
         xmlns:vm="clr-namespace:QuanlyCongviecNhom.ViewModels"
         xmlns:views="clr-namespace:QuanlyCongviecNhom.Views"
         mc:Ignorable="d"
-        Title="Flowdesk - Project Space" 
+        Title="Flowdesk - Project Space"
         Height="780" Width="1280"
         MinHeight="650" MinWidth="1000"
         WindowStartupLocation="CenterScreen"
         FontFamily="{StaticResource FontMain}"
         Background="{DynamicResource BrushAppBackground}">
+
     <!-- Khai báo DataTemplate: Map từ ViewModel sang View tương ứng -->
     <Window.Resources>
-        <!-- Khi Người A hoàn thành các UserControl View, bạn chỉ cần thay TextBlock bằng UserControl của A -->
         <DataTemplate DataType="{x:Type vm:ProjectListViewModel}">
             <views:ProjectListView />
         </DataTemplate>
+
         <DataTemplate DataType="{x:Type vm:ProjectDetailViewModel}">
             <views:ProjectDetailView />
         </DataTemplate>
 
         <DataTemplate DataType="{x:Type vm:TaskBoardViewModel}">
-            <!-- Nhúng trực tiếp KanbanView của C -->
             <views:KanbanView />
         </DataTemplate>
-
 
         <DataTemplate DataType="{x:Type vm:CalendarViewModel}">
             <views:CalendarView />
@@ -43,23 +42,22 @@
 
         <!-- ==================== CỘT 1: SIDEBAR MENU ==================== -->
         <Border Grid.Column="0"
-            Width="250"
-            Background="{DynamicResource BrushSidebarBg}"
-            Visibility="{Binding IsSidebarVisible, Converter={StaticResource BoolToVisibilityConverter}}">
+                Width="250"
+                Background="{DynamicResource BrushSidebarBg}"
+                Visibility="{Binding IsSidebarVisible, Converter={StaticResource BoolToVisibilityConverter}}">
             <Grid Margin="16,20,16,20">
                 <Grid.RowDefinitions>
                     <!-- Header: Logo + Tên App -->
                     <RowDefinition Height="Auto"/>
                     <!-- Menu Navigation Items -->
                     <RowDefinition Height="*"/>
-                    <!-- Footer: Thông tin User & Đăng xuất -->
+                    <!-- Thông báo & Footer User -->
                     <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
 
                 <!-- 1. Header Logo (Flowdesk) -->
                 <StackPanel Grid.Row="0" Margin="8,0,0,32">
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                        <!-- Icon Logo -->
                         <Border Width="38" Height="38" CornerRadius="10" Background="#2F70D0" Margin="0,0,12,0">
                             <materialDesign:PackIcon Kind="WidgetsOutline" Foreground="White" Width="22" Height="22" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
@@ -104,55 +102,180 @@
                             <TextBlock Text="Lịch" VerticalAlignment="Center"/>
                         </StackPanel>
                     </RadioButton>
-                    <!-- Nút 4: Quản lý thành viên nhưng chỉ có trưởng nhóm mới có thể xem -->
+
+                    <!-- Nút 4: Quản lý người dùng (chỉ trưởng nhóm mới xem được) -->
                     <RadioButton Style="{StaticResource SidebarNavRadioButtonStyle}"
-             GroupName="NavMenu"
-             Command="{Binding ShowUserManagementCommand}"
-             Visibility="{Binding IsLeader, Converter={StaticResource BoolToVisibilityConverter}}">
+                                 GroupName="NavMenu"
+                                 Command="{Binding ShowUserManagementCommand}"
+                                 Visibility="{Binding IsLeader, Converter={StaticResource BoolToVisibilityConverter}}">
                         <StackPanel Orientation="Horizontal">
                             <materialDesign:PackIcon Kind="AccountGroupOutline" Width="20" Height="20" Margin="0,0,12,0" VerticalAlignment="Center"/>
                             <TextBlock Text="Quản lý người dùng" VerticalAlignment="Center"/>
                         </StackPanel>
                     </RadioButton>
                 </StackPanel>
-               
-                <!-- 3. Footer: Profile User & Nút Đăng xuất -->
-                <Border Grid.Row="2" Background="{DynamicResource BrushSidebarHover}" CornerRadius="12" Padding="12,10">
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto"/>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="Auto"/>
-                        </Grid.ColumnDefinitions>
 
-                        <!-- Avatar tròn -->
-                        <Border Grid.Column="0" Width="36" Height="36" CornerRadius="18" Background="#DCEAFF" Margin="0,0,10,0"
-                           Cursor="Hand" MouseLeftButtonUp="OpenProfile_Click">
-                            <TextBlock Text="{Binding UserAvatarLetter}" FontWeight="Bold" FontSize="14" Foreground="#2861B3" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                        </Border>
+                <!-- 3. Thông báo deadline & Footer Profile User -->
+                <StackPanel Grid.Row="2">
+                    <!-- Thanh nút Chuông thông báo -->
+                    <DockPanel Margin="4,0,4,10">
+                        <TextBlock Text="Thông báo hạn chót" VerticalAlignment="Center"
+                                   FontSize="12.5" Foreground="{DynamicResource BrushSidebarText}"/>
 
-                        <!-- Tên & Chức vụ -->
-                        <StackPanel Grid.Column="1" VerticalAlignment="Center"
-                             Background="Transparent" Cursor="Hand"
-                             ToolTip="Xem hồ sơ cá nhân"
-                             MouseLeftButtonUp="OpenProfile_Click">
-                            <TextBlock Text="{Binding CurrentUserName}" FontWeight="SemiBold" Foreground="White" FontSize="13"/>
-                            <TextBlock Text="{Binding CurrentUserRole}" FontSize="11" Foreground="{DynamicResource BrushSidebarText}"/>
-                        </StackPanel>
-                        <!-- Nút Đăng xuất -->
-                        <Button Grid.Column="2" 
-                                Command="{Binding LogoutCommand}"
-                                Background="Transparent" BorderThickness="0" 
-                                ToolTip="Đăng xuất" Cursor="Hand" Padding="4">
-                            <materialDesign:PackIcon Kind="Logout" Foreground="{DynamicResource BrushSidebarText}" Width="18" Height="18"/>
-                        </Button>
-                    </Grid>
-                </Border>
+                        <Grid HorizontalAlignment="Right">
+                            <Button x:Name="BtnBell"
+                                    Command="{Binding NotificationPanel.TogglePopupCommand}"
+                                    Background="Transparent" BorderThickness="0" Padding="6" Cursor="Hand"
+                                    ToolTip="Thông báo deadline">
+                                <materialDesign:PackIcon Kind="BellOutline" Foreground="White" Width="20" Height="20"/>
+                            </Button>
+
+                            <!-- Badge đỏ đếm số thông báo chưa đọc -->
+                            <Border Background="#EF4444" CornerRadius="8" MinWidth="16" Height="16" Padding="4,0"
+                                    HorizontalAlignment="Right" VerticalAlignment="Top" IsHitTestVisible="False"
+                                    Visibility="{Binding NotificationPanel.HasUnread, Converter={StaticResource BoolToVisibilityConverter}}">
+                                <TextBlock Text="{Binding NotificationPanel.UnreadCount}" Foreground="White"
+                                           FontSize="10" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+
+                            <!-- Popup danh sách thông báo -->
+                            <Popup IsOpen="{Binding NotificationPanel.IsPopupOpen, Mode=TwoWay}"
+                                   PlacementTarget="{Binding ElementName=BtnBell}"
+                                   Placement="Right" VerticalOffset="-120"
+                                   StaysOpen="False" AllowsTransparency="True">
+                                <Border Width="430" MinHeight="180" MaxHeight="480"
+                                        Background="{DynamicResource BrushSurfaceCard}"
+                                        BorderBrush="{DynamicResource BrushBorderDefault}" BorderThickness="1"
+                                        CornerRadius="14" Padding="18" Margin="8,0,0,0">
+                                    <Grid>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="*"/>
+                                        </Grid.RowDefinitions>
+
+                                        <DockPanel Grid.Row="0" Margin="0,0,0,12">
+                                            <TextBlock Text="Thông báo hạn chót" FontWeight="Bold" FontSize="15.5"
+                                                       Foreground="{DynamicResource BrushTextPrimary}" VerticalAlignment="Center"/>
+                                            <Button Content="Đọc tất cả" HorizontalAlignment="Right"
+                                                    Command="{Binding NotificationPanel.MarkAllAsReadCommand}"
+                                                    Style="{x:Null}" Background="Transparent" BorderThickness="0"
+                                                    Foreground="{DynamicResource BrushPrimary}" FontSize="12.5"
+                                                    FontWeight="SemiBold" Cursor="Hand" Padding="6,2"/>
+                                        </DockPanel>
+
+                                        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                                            <StackPanel>
+                                                <ItemsControl ItemsSource="{Binding NotificationPanel.Notifications}">
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate>
+                                                            <Border CornerRadius="10" Padding="12" Margin="0,0,0,8"
+                                                                    Background="{DynamicResource BrushInputBg}"
+                                                                    BorderBrush="{DynamicResource BrushBorderLight}"
+                                                                    BorderThickness="1" Cursor="Hand">
+                                                                <Border.InputBindings>
+                                                                    <MouseBinding MouseAction="LeftClick"
+                                                                                  Command="{Binding DataContext.NotificationPanel.MarkAsReadCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                                                  CommandParameter="{Binding}"/>
+                                                                </Border.InputBindings>
+
+                                                                <Grid>
+                                                                    <Grid.ColumnDefinitions>
+                                                                        <ColumnDefinition Width="Auto"/>
+                                                                        <ColumnDefinition Width="*"/>
+                                                                    </Grid.ColumnDefinitions>
+
+                                                                    <!-- Chấm xanh báo chưa đọc -->
+                                                                    <Ellipse Grid.Column="0" Width="8" Height="8"
+                                                                             Fill="{DynamicResource BrushPrimary}"
+                                                                             VerticalAlignment="Top" Margin="0,5,10,0"
+                                                                             Visibility="{Binding IsUnread, Converter={StaticResource BoolToVisibilityConverter}}"/>
+
+                                                                    <StackPanel Grid.Column="1">
+                                                                        <TextBlock Text="{Binding Message}"
+                                                                                   TextWrapping="Wrap"
+                                                                                   LineHeight="20"
+                                                                                   FontSize="13"
+                                                                                   Foreground="{DynamicResource BrushTextPrimary}"/>
+                                                                        <TextBlock Text="{Binding CreatedTimeText, StringFormat='Nhắc lúc: {0}'}"
+                                                                                   FontSize="11.5"
+                                                                                   Foreground="{DynamicResource BrushTextMuted}"
+                                                                                   Margin="0,6,0,0"/>
+                                                                    </StackPanel>
+                                                                </Grid>
+                                                            </Border>
+                                                        </DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+                                                </ItemsControl>
+
+                                                <TextBlock Text="Không có thông báo mới." Foreground="{DynamicResource BrushTextMuted}"
+                                                           FontSize="13" HorizontalAlignment="Center" Margin="0,24"
+                                                           Visibility="{Binding NotificationPanel.IsEmpty, Converter={StaticResource BoolToVisibilityConverter}}"/>
+                                            </StackPanel>
+                                        </ScrollViewer>
+                                    </Grid>
+                                </Border>
+                            </Popup>
+                        </Grid>
+                    </DockPanel>
+
+                    <!-- Footer: Profile User & Nút Đăng xuất -->
+                    <Border Background="{DynamicResource BrushSidebarHover}" CornerRadius="12" Padding="12,10">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <!-- Avatar tròn -->
+                            <Border Grid.Column="0" Width="36" Height="36" CornerRadius="18" Background="#DCEAFF" Margin="0,0,10,0"
+                                    Cursor="Hand" MouseLeftButtonUp="OpenProfile_Click">
+                                <TextBlock Text="{Binding UserAvatarLetter}" FontWeight="Bold" FontSize="14" Foreground="#2861B3" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+
+                            <!-- Tên & Chức vụ -->
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center"
+                                        Background="Transparent" Cursor="Hand"
+                                        ToolTip="Xem hồ sơ cá nhân"
+                                        MouseLeftButtonUp="OpenProfile_Click">
+                                <TextBlock Text="{Binding CurrentUserName}" FontWeight="SemiBold" Foreground="White" FontSize="13"/>
+                                <TextBlock Text="{Binding CurrentUserRole}" FontSize="11" Foreground="{DynamicResource BrushSidebarText}"/>
+                            </StackPanel>
+
+                            <!-- Nút Đăng xuất -->
+                            <Button Grid.Column="2"
+                                    Command="{Binding LogoutCommand}"
+                                    Background="Transparent" BorderThickness="0"
+                                    ToolTip="Đăng xuất" Cursor="Hand" Padding="4">
+                                <materialDesign:PackIcon Kind="Logout" Foreground="{DynamicResource BrushSidebarText}" Width="18" Height="18"/>
+                            </Button>
+                        </Grid>
+                    </Border>
+                </StackPanel>
             </Grid>
         </Border>
 
         <!-- ==================== CỘT PHẢI: VÙNG NỘI DUNG CHÍNH (CONTENTCONTROL) ==================== -->
-        <ContentControl Grid.Column="1" 
+        <ContentControl Grid.Column="1"
                         Content="{Binding CurrentView}"/>
+
+        <!-- Toast nhắc nhở task sắp đến hạn ở góc dưới bên phải -->
+        <Border Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                Margin="0,0,24,24" MaxWidth="380" CornerRadius="12" Padding="14,12"
+                Background="{DynamicResource BrushSurfaceCard}"
+                BorderBrush="{DynamicResource BrushPrimary}" BorderThickness="1.5"
+                Visibility="{Binding NotificationPanel.IsToastVisible, Converter={StaticResource BoolToVisibilityConverter}}">
+            <DockPanel>
+                <Button Content="✕" DockPanel.Dock="Right" Command="{Binding NotificationPanel.CloseToastCommand}"
+                        Background="Transparent" BorderThickness="0" Foreground="{DynamicResource BrushTextMuted}"
+                        Margin="10,0,0,0" Cursor="Hand" VerticalAlignment="Top"/>
+                <StackPanel>
+                    <TextBlock Text="Nhắc nhở công việc" FontWeight="Bold" FontSize="13"
+                               Foreground="{DynamicResource BrushPrimary}"/>
+                    <TextBlock Text="{Binding NotificationPanel.ToastMessage}" TextWrapping="Wrap"
+                               FontSize="12.5" Foreground="{DynamicResource BrushTextPrimary}" Margin="0,3,0,0"/>
+                </StackPanel>
+            </DockPanel>
+        </Border>
     </Grid>
 </Window>

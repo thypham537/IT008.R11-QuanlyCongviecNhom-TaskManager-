@@ -68,6 +68,7 @@ namespace QuanlyCongviecNhom.ViewModels
         public ICommand LogoutCommand { get; }
         public ICommand NavigateProfileCommand { get; }
         public ICommand ShowUserManagementCommand { get; }
+        public NotificationPanelViewModel NotificationPanel { get; } = new();
 
         public MainWindowViewModel()
         {
@@ -87,6 +88,7 @@ namespace QuanlyCongviecNhom.ViewModels
 
             // Mặc định khi mở app sẽ vào màn hình Danh sách Project đầu tiên
             OpenProjectList();
+            NotificationPanel.Start();
         }
 
         private void ExecuteLogout()
@@ -98,6 +100,7 @@ namespace QuanlyCongviecNhom.ViewModels
                 MessageBoxImage.Question);
             if (result != MessageBoxResult.Yes) return;
 
+            NotificationPanel.Stop();
             UserSession.Clear();
             var loginWindow = new Views.LoginWindow();
             loginWindow.Show();

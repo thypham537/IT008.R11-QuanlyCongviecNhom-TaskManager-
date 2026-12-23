@@ -17,9 +17,12 @@ namespace QuanlyCongviecNhom
         public MainWindow()
         {
             InitializeComponent();
-            DataContext = new ViewModels.MainWindowViewModel();
+            var vm = new ViewModels.MainWindowViewModel();
+            DataContext = vm;
+            Closed += (_, _) => vm.NotificationPanel.Stop();
         }
-        private void OpenProfile_Click(object sender, System.Windows.Input.MouseButtonEventArgs e)
+
+        private void OpenProfile_Click(object sender, MouseButtonEventArgs e)
         {
             if (DataContext is ViewModels.MainWindowViewModel vm)
             {
@@ -27,6 +30,5 @@ namespace QuanlyCongviecNhom
                 vm.CurrentView = new ViewModels.ProfileViewModel();
             }
         }
-
     }
 }
