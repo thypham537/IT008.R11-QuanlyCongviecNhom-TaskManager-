@@ -63,12 +63,15 @@ namespace QuanlyCongviecNhom.ViewModels
         // Thông tin người dùng hiển thị dưới góc trái
         public string CurrentUserName => Services.UserSession.CurrentUser?.HovaTen ?? "Tên của tài khoản";
         public string CurrentUserRole => Services.UserSession.CurrentUser?.Nhiemvu ?? "Thành viên";
+        public string CurrentUserName => UserSession.CurrentUser?.HovaTen ?? "Khách (Chế độ Test)";
+        public string CurrentUserRole => UserSession.CurrentUser?.Nhiemvu ?? "Thành viên";
         public string UserAvatarLetter => string.IsNullOrEmpty(CurrentUserName) ? "U" : CurrentUserName.Substring(0, 1).ToUpper();
         public ICommand NavigateProjectsCommand { get; }
         public ICommand NavigateTaskBoardCommand { get; }
         public ICommand NavigateCalendarCommand { get; }
         public ICommand LogoutCommand { get; }
         public ICommand NavigateProfileCommand { get; }
+
         public ICommand ShowUserManagementCommand { get; }
         public MainWindowViewModel()
         {
@@ -79,6 +82,7 @@ namespace QuanlyCongviecNhom.ViewModels
             LogoutCommand = new RelayCommand(_ => ExecuteLogout());
             // Mặc định khi mở app sẽ vào màn hình Danh sách Project đầu tiên
             CurrentView = new ProjectListViewModel();
+            OpenProjectList();
 
             NavigateProfileCommand = new RelayCommand(_ => CurrentView = new ProfileViewModel());
 
@@ -89,6 +93,7 @@ namespace QuanlyCongviecNhom.ViewModels
                     CurrentView = new UserManagementViewModel();
             });
             OpenProjectList();
+
         }
         private void ExecuteLogout()
         {
