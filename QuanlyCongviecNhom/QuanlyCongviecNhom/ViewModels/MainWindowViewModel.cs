@@ -4,10 +4,6 @@ using QuanlyCongviecNhom.Services;
 using System.Linq;
 using System.Windows;
 using System.Windows.Input;
-using System;
-using System.Collections.Generic;
-using System.Text;
-
 
 namespace QuanlyCongviecNhom.ViewModels
 {
@@ -29,14 +25,17 @@ namespace QuanlyCongviecNhom.ViewModels
                     OnPropertyChanged(nameof(CurrentUserName));
                     OnPropertyChanged(nameof(CurrentUserRole));
                     OnPropertyChanged(nameof(UserAvatarLetter));
+                    OnPropertyChanged(nameof(IsLeader));
                     // Tự động đồng bộ nút đang sáng trên Sidebar theo CurrentView
                     OnPropertyChanged(nameof(IsProjectsSelected));
                     OnPropertyChanged(nameof(IsTaskBoardSelected));
                     OnPropertyChanged(nameof(IsCalendarSelected));
+                    OnPropertyChanged(nameof(IsDashboardSelected));
                 }
             }
         }
-        // 3 property điều khiển trạng thái sáng của menu Sidebar (dùng set rỗng để TwoWay binding không bị WPF ghi đè)
+
+        // Các property điều khiển trạng thái sáng của menu Sidebar
         public bool IsProjectsSelected
         {
             get => CurrentView is ProjectListViewModel || CurrentView is ProjectDetailViewModel;
@@ -52,49 +51,52 @@ namespace QuanlyCongviecNhom.ViewModels
             get => CurrentView is CalendarViewModel;
             set { }
         }
+        public bool IsDashboardSelected
+        {
+            get => CurrentView is DashboardViewModel;
+            set { }
+        }
+
         private bool _isSidebarVisible = true;
         public bool IsSidebarVisible
         {
             get => _isSidebarVisible;
             set { _isSidebarVisible = value; OnPropertyChanged(); }
-
         }
 
         // Thông tin người dùng hiển thị dưới góc trái
-        public string CurrentUserName => Services.UserSession.CurrentUser?.HovaTen ?? "Tên của tài khoản";
-        public string CurrentUserRole => Services.UserSession.CurrentUser?.Nhiemvu ?? "Thành viên";
-        public string CurrentUserName => UserSession.CurrentUser?.HovaTen ?? "Khách (Chế độ Test)";
+        public string CurrentUserName => UserSession.CurrentUser?.HovaTen ?? "Tên của tài khoản";
         public string CurrentUserRole => UserSession.CurrentUser?.Nhiemvu ?? "Thành viên";
         public string UserAvatarLetter => string.IsNullOrEmpty(CurrentUserName) ? "U" : CurrentUserName.Substring(0, 1).ToUpper();
+        public bool IsLeader => CurrentUserRole == "Leader" || CurrentUserRole == "Trưởng nhóm" || CurrentUserRole == "Admin";
+
         public ICommand NavigateProjectsCommand { get; }
         public ICommand NavigateTaskBoardCommand { get; }
         public ICommand NavigateCalendarCommand { get; }
+        public ICommand NavigateDashboardCommand { get; }
         public ICommand LogoutCommand { get; }
         public ICommand NavigateProfileCommand { get; }
-
         public ICommand ShowUserManagementCommand { get; }
+
         public MainWindowViewModel()
         {
             NavigateProjectsCommand = new RelayCommand(_ => OpenProjectList());
             NavigateTaskBoardCommand = new RelayCommand(_ => OpenTaskBoardFromSidebar());
             NavigateCalendarCommand = new RelayCommand(_ => { IsSidebarVisible = true; CurrentView = new CalendarViewModel(); });
+            NavigateDashboardCommand = new RelayCommand(_ => { IsSidebarVisible = true; CurrentView = new DashboardViewModel(); });
             NavigateProfileCommand = new RelayCommand(_ => { IsSidebarVisible = false; CurrentView = new ProfileViewModel(); });
             LogoutCommand = new RelayCommand(_ => ExecuteLogout());
-            // Mặc định khi mở app sẽ vào màn hình Danh sách Project đầu tiên
-            CurrentView = new ProjectListViewModel();
-            OpenProjectList();
 
-            NavigateProfileCommand = new RelayCommand(_ => CurrentView = new ProfileViewModel());
-
-            //Chuyển sang màn hình
             ShowUserManagementCommand = new RelayCommand(_ =>
             {
                 if (IsLeader)
                     CurrentView = new UserManagementViewModel();
             });
-            OpenProjectList();
 
+            // Mặc định khi mở app sẽ vào màn hình Danh sách Project đầu tiên
+            OpenProjectList();
         }
+
         private void ExecuteLogout()
         {
             var result = MessageBox.Show(
@@ -109,6 +111,7 @@ namespace QuanlyCongviecNhom.ViewModels
             Application.Current.Windows.OfType<Window>()
                 .FirstOrDefault(w => w is MainWindow)?.Close();
         }
+
         private void OpenProjectList()
         {
             IsSidebarVisible = true;
@@ -116,6 +119,7 @@ namespace QuanlyCongviecNhom.ViewModels
             vm.NavigateToDetail = OpenProjectDetail;
             CurrentView = vm;
         }
+
         private void OpenProjectDetail(int projectId)
         {
             IsSidebarVisible = true;
@@ -129,6 +133,7 @@ namespace QuanlyCongviecNhom.ViewModels
             };
             CurrentView = detailVm;
         }
+
         private void OpenTaskBoardFromSidebar()
         {
             IsSidebarVisible = true;
@@ -152,6 +157,7 @@ namespace QuanlyCongviecNhom.ViewModels
             catch
             {
             }
+
             if (targetProjectId == 0)
             {
                 MessageBox.Show("Chưa có dự án nào trong cơ sở dữ liệu. Vui lòng tạo dự án trước!",
@@ -159,6 +165,7 @@ namespace QuanlyCongviecNhom.ViewModels
                 OpenProjectList();
                 return;
             }
+
             _lastProjectId = targetProjectId;
             CurrentView = new TaskBoardViewModel(targetProjectId);
         }

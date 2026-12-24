@@ -15,22 +15,19 @@
         Background="{DynamicResource BrushAppBackground}">
     <!-- Khai báo DataTemplate: Map từ ViewModel sang View tương ứng -->
     <Window.Resources>
-        <!-- Khi Người A hoàn thành các UserControl View, bạn chỉ cần thay TextBlock bằng UserControl của A -->
         <DataTemplate DataType="{x:Type vm:ProjectListViewModel}">
             <views:ProjectListView />
         </DataTemplate>
         <DataTemplate DataType="{x:Type vm:ProjectDetailViewModel}">
             <views:ProjectDetailView />
         </DataTemplate>
-
         <DataTemplate DataType="{x:Type vm:TaskBoardViewModel}">
-            <!-- Nhúng trực tiếp KanbanView của C -->
             <views:KanbanView />
         </DataTemplate>
-     
-
+        <DataTemplate DataType="{x:Type vm:DashboardViewModel}">
+            <views:DashboardView />
+        </DataTemplate>
         <DataTemplate DataType="{x:Type vm:CalendarViewModel}">
-
             <Grid Background="{DynamicResource BrushAppBackground}">
                 <TextBlock Text="ĐÂY LÀ VIEW: LỊCH CÔNG VIỆC" 
                            FontSize="24" FontWeight="Bold" 
@@ -49,23 +46,19 @@
 
         <!-- ==================== CỘT 1: SIDEBAR MENU ==================== -->
         <Border Grid.Column="0"
-            Width="250"
-            Background="{DynamicResource BrushSidebarBg}"
-            Visibility="{Binding IsSidebarVisible, Converter={StaticResource BoolToVisibilityConverter}}">
+                Width="250"
+                Background="{DynamicResource BrushSidebarBg}"
+                Visibility="{Binding IsSidebarVisible, Converter={StaticResource BoolToVisibilityConverter}}">
             <Grid Margin="16,20,16,20">
                 <Grid.RowDefinitions>
-                    <!-- Header: Logo + Tên App -->
                     <RowDefinition Height="Auto"/>
-                    <!-- Menu Navigation Items -->
                     <RowDefinition Height="*"/>
-                    <!-- Footer: Thông tin User & Đăng xuất -->
                     <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
 
                 <!-- 1. Header Logo (Flowdesk) -->
                 <StackPanel Grid.Row="0" Margin="8,0,0,32">
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                        <!-- Icon Logo -->
                         <Border Width="38" Height="38" CornerRadius="10" Background="#2F70D0" Margin="0,0,12,0">
                             <materialDesign:PackIcon Kind="WidgetsOutline" Foreground="White" Width="22" Height="22" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
@@ -100,7 +93,18 @@
                         </StackPanel>
                     </RadioButton>
 
-                    <!-- Nút 3: Lịch -->
+                    <!-- Nút 3: Dashboard thống kê -->
+                    <RadioButton Style="{StaticResource SidebarNavRadioButtonStyle}"
+                                 GroupName="NavMenu"
+                                 IsChecked="{Binding IsDashboardSelected, Mode=TwoWay}"
+                                 Command="{Binding NavigateDashboardCommand}">
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon Kind="ChartBar" Width="20" Height="20" Margin="0,0,12,0" VerticalAlignment="Center"/>
+                            <TextBlock Text="Dashboard" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </RadioButton>
+
+                    <!-- Nút 4: Lịch -->
                     <RadioButton Style="{StaticResource SidebarNavRadioButtonStyle}"
                                  GroupName="NavMenu"
                                  IsChecked="{Binding IsCalendarSelected, Mode=TwoWay}"
@@ -110,18 +114,19 @@
                             <TextBlock Text="Lịch" VerticalAlignment="Center"/>
                         </StackPanel>
                     </RadioButton>
-                    <!-- Nút 4: Quản lý thành viên nhưng chỉ có trưởng nhóm mới có thể xem -->
+
+                    <!-- Nút 5: Quản lý thành viên (chỉ trưởng nhóm xem được) -->
                     <RadioButton Style="{StaticResource SidebarNavRadioButtonStyle}"
-             GroupName="NavMenu"
-             Command="{Binding ShowUserManagementCommand}"
-             Visibility="{Binding IsLeader, Converter={StaticResource BoolToVisibilityConverter}}">
+                                 GroupName="NavMenu"
+                                 Command="{Binding ShowUserManagementCommand}"
+                                 Visibility="{Binding IsLeader, Converter={StaticResource BoolToVisibilityConverter}}">
                         <StackPanel Orientation="Horizontal">
                             <materialDesign:PackIcon Kind="AccountGroupOutline" Width="20" Height="20" Margin="0,0,12,0" VerticalAlignment="Center"/>
                             <TextBlock Text="Quản lý người dùng" VerticalAlignment="Center"/>
                         </StackPanel>
                     </RadioButton>
                 </StackPanel>
-               
+
                 <!-- 3. Footer: Profile User & Nút Đăng xuất -->
                 <Border Grid.Row="2" Background="{DynamicResource BrushSidebarHover}" CornerRadius="12" Padding="12,10">
                     <Grid>
@@ -133,22 +138,23 @@
 
                         <!-- Avatar tròn -->
                         <Border Grid.Column="0" Width="36" Height="36" CornerRadius="18" Background="#DCEAFF" Margin="0,0,10,0"
-                           Cursor="Hand" MouseLeftButtonUp="OpenProfile_Click">
+                                Cursor="Hand" MouseLeftButtonUp="OpenProfile_Click">
                             <TextBlock Text="{Binding UserAvatarLetter}" FontWeight="Bold" FontSize="14" Foreground="#2861B3" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
 
                         <!-- Tên & Chức vụ -->
                         <StackPanel Grid.Column="1" VerticalAlignment="Center"
-                             Background="Transparent" Cursor="Hand"
-                             ToolTip="Xem hồ sơ cá nhân"
-                             MouseLeftButtonUp="OpenProfile_Click">
+                                    Background="Transparent" Cursor="Hand"
+                                    ToolTip="Xem hồ sơ cá nhân"
+                                    MouseLeftButtonUp="OpenProfile_Click">
                             <TextBlock Text="{Binding CurrentUserName}" FontWeight="SemiBold" Foreground="White" FontSize="13"/>
                             <TextBlock Text="{Binding CurrentUserRole}" FontSize="11" Foreground="{DynamicResource BrushSidebarText}"/>
                         </StackPanel>
+
                         <!-- Nút Đăng xuất -->
-                        <Button Grid.Column="2" 
+                        <Button Grid.Column="2"
                                 Command="{Binding LogoutCommand}"
-                                Background="Transparent" BorderThickness="0" 
+                                Background="Transparent" BorderThickness="0"
                                 ToolTip="Đăng xuất" Cursor="Hand" Padding="4">
                             <materialDesign:PackIcon Kind="Logout" Foreground="{DynamicResource BrushSidebarText}" Width="18" Height="18"/>
                         </Button>
@@ -158,7 +164,7 @@
         </Border>
 
         <!-- ==================== CỘT PHẢI: VÙNG NỘI DUNG CHÍNH (CONTENTCONTROL) ==================== -->
-        <ContentControl Grid.Column="1" 
+        <ContentControl Grid.Column="1"
                         Content="{Binding CurrentView}"/>
     </Grid>
 </Window>

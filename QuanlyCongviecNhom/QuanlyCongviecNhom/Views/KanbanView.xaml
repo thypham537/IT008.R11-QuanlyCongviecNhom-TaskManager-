@@ -10,16 +10,26 @@
 
         <!-- Template chung cho thẻ Task trong chế độ Kanban 3 cột -->
         <DataTemplate x:Key="KanbanTaskCardTemplate">
-            <Border Background="White"
-                    BorderBrush="{DynamicResource BrushBorderLight}"
+            <Border CornerRadius="12"
                     BorderThickness="1"
-                    CornerRadius="12"
                     Padding="14"
                     Margin="0,0,0,10"
                     Cursor="Hand"
                     PreviewMouseLeftButtonDown="TaskCard_PreviewMouseLeftButtonDown"
                     PreviewMouseMove="TaskCard_PreviewMouseMove"
                     PreviewMouseLeftButtonUp="TaskCard_PreviewMouseLeftButtonUp">
+                <Border.Style>
+                    <Style TargetType="Border">
+                        <Setter Property="Background" Value="White"/>
+                        <Setter Property="BorderBrush" Value="{DynamicResource BrushBorderLight}"/>
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsOverdue}" Value="True">
+                                <Setter Property="Background" Value="#FEF2F2"/>
+                                <Setter Property="BorderBrush" Value="#EF4444"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Border.Style>
                 <Border.Effect>
                     <DropShadowEffect BlurRadius="8" ShadowDepth="1" Opacity="0.06"/>
                 </Border.Effect>
@@ -113,18 +123,41 @@
 
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
                             <materialDesign:PackIcon Kind="CalendarClock" Width="13" Height="13"
-                                                     Foreground="{DynamicResource BrushTextMuted}"
-                                                     VerticalAlignment="Center" Margin="0,0,4,0"/>
+                                                     VerticalAlignment="Center" Margin="0,0,4,0">
+                                <materialDesign:PackIcon.Style>
+                                    <Style TargetType="materialDesign:PackIcon">
+                                        <Setter Property="Foreground" Value="{DynamicResource BrushTextMuted}"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsOverdue}" Value="True">
+                                                <Setter Property="Foreground" Value="#DC2626"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </materialDesign:PackIcon.Style>
+                            </materialDesign:PackIcon>
+
                             <TextBlock Text="{Binding Hanchot, StringFormat='{}{0:dd/MM}', TargetNullValue='--/--'}"
-                                       FontSize="11" Foreground="{DynamicResource BrushTextMuted}"
-                                       VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                       FontSize="11"
+                                       VerticalAlignment="Center" Margin="0,0,6,0">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Foreground" Value="{DynamicResource BrushTextMuted}"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsOverdue}" Value="True">
+                                                <Setter Property="Foreground" Value="#DC2626"/>
+                                                <Setter Property="FontWeight" Value="Bold"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
 
                             <!-- ComboBox đổi trạng thái dự phòng (chỉ bấm vào mũi tên mới mở) -->
                             <ComboBox Width="106"
-          ItemsSource="{Binding DataContext.StatusOptions, RelativeSource={RelativeSource AncestorType=UserControl}}"
-          SelectedItem="{Binding Trangthai, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-          SelectionChanged="CboRowStatus_SelectionChanged"
-          FontSize="11" FontWeight="SemiBold" Cursor="Hand">
+                                      ItemsSource="{Binding DataContext.StatusOptions, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                      SelectedItem="{Binding Trangthai, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                      SelectionChanged="CboRowStatus_SelectionChanged"
+                                      FontSize="11" FontWeight="SemiBold" Cursor="Hand">
                                 <ComboBox.Template>
                                     <ControlTemplate TargetType="ComboBox">
                                         <Grid>
@@ -136,24 +169,24 @@
                                                     </Grid.ColumnDefinitions>
 
                                                     <ContentPresenter Grid.Column="0"
-                                          Content="{TemplateBinding SelectionBoxItem}"
-                                          VerticalAlignment="Center"
-                                          HorizontalAlignment="Left"/>
+                                                                      Content="{TemplateBinding SelectionBoxItem}"
+                                                                      VerticalAlignment="Center"
+                                                                      HorizontalAlignment="Left"/>
 
                                                     <ToggleButton Grid.Column="1"
-                                      Style="{x:Null}"
-                                      MinWidth="0" MinHeight="0"
-                                      Padding="2" Margin="4,0,0,0"
-                                      Background="Transparent" BorderThickness="0"
-                                      Cursor="Hand" Focusable="False"
-                                      VerticalAlignment="Center"
-                                      IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}">
+                                                                  Style="{x:Null}"
+                                                                  MinWidth="0" MinHeight="0"
+                                                                  Padding="2" Margin="4,0,0,0"
+                                                                  Background="Transparent" BorderThickness="0"
+                                                                  Cursor="Hand" Focusable="False"
+                                                                  VerticalAlignment="Center"
+                                                                  IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}">
                                                         <ToggleButton.Template>
                                                             <ControlTemplate TargetType="ToggleButton">
                                                                 <Border Background="#01FFFFFF" Padding="2">
                                                                     <materialDesign:PackIcon Kind="ChevronDown" Width="14" Height="14"
-                                                                 VerticalAlignment="Center"
-                                                                 Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ComboBox}}"/>
+                                                                                             VerticalAlignment="Center"
+                                                                                             Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ComboBox}}"/>
                                                                 </Border>
                                                             </ControlTemplate>
                                                         </ToggleButton.Template>
@@ -163,7 +196,7 @@
 
                                             <Popup IsOpen="{TemplateBinding IsDropDownOpen}" Placement="Bottom" AllowsTransparency="True" Focusable="False">
                                                 <Border Background="White" BorderBrush="{DynamicResource BrushBorderLight}" BorderThickness="1"
-                            CornerRadius="8" Margin="0,2,0,0" Padding="4" MinWidth="{TemplateBinding ActualWidth}">
+                                                        CornerRadius="8" Margin="0,2,0,0" Padding="4" MinWidth="{TemplateBinding ActualWidth}">
                                                     <ItemsPresenter/>
                                                 </Border>
                                             </Popup>
@@ -824,12 +857,12 @@
 
                                             <!-- Cột 3: Trạng thái (chỉ bấm vào mũi tên mới mở danh sách) -->
                                             <ComboBox Grid.Column="3" Width="130"
-                                                        ItemsSource="{Binding DataContext.StatusOptions, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                                        SelectedItem="{Binding Trangthai, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                                        SelectionChanged="CboRowStatus_SelectionChanged"
-                                                        FontWeight="SemiBold" FontSize="{StaticResource FontSizeSM}"
-                                                        HorizontalAlignment="Left" VerticalAlignment="Center"
-                                                        Cursor="Hand">
+                                                      ItemsSource="{Binding DataContext.StatusOptions, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                      SelectedItem="{Binding Trangthai, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                      SelectionChanged="CboRowStatus_SelectionChanged"
+                                                      FontWeight="SemiBold" FontSize="{StaticResource FontSizeSM}"
+                                                      HorizontalAlignment="Left" VerticalAlignment="Center"
+                                                      Cursor="Hand">
                                                 <ComboBox.Style>
                                                     <Style TargetType="ComboBox">
                                                         <Setter Property="Background" Value="{DynamicResource BrushStatusTodoBg}"/>
@@ -859,26 +892,26 @@
                                                                     </Grid.ColumnDefinitions>
 
                                                                     <ContentPresenter Grid.Column="0"
-                                                                                        Content="{TemplateBinding SelectionBoxItem}"
-                                                                                        VerticalAlignment="Center"
-                                                                                        HorizontalAlignment="Left"/>
+                                                                                      Content="{TemplateBinding SelectionBoxItem}"
+                                                                                      VerticalAlignment="Center"
+                                                                                      HorizontalAlignment="Left"/>
 
                                                                     <ToggleButton Grid.Column="1"
-                                                                                    Style="{x:Null}"
-                                                                                    MinWidth="0" MinHeight="0"
-                                                                                    Padding="0" Margin="6,0,0,0"
-                                                                                    Background="Transparent" BorderThickness="0"
-                                                                                    HorizontalAlignment="Right"
-                                                                                    VerticalAlignment="Center"
-                                                                                    Cursor="Hand" Focusable="False"
-                                                                                    IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}">
+                                                                                  Style="{x:Null}"
+                                                                                  MinWidth="0" MinHeight="0"
+                                                                                  Padding="0" Margin="6,0,0,0"
+                                                                                  Background="Transparent" BorderThickness="0"
+                                                                                  HorizontalAlignment="Right"
+                                                                                  VerticalAlignment="Center"
+                                                                                  Cursor="Hand" Focusable="False"
+                                                                                  IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}">
                                                                         <ToggleButton.Template>
                                                                             <ControlTemplate TargetType="ToggleButton">
                                                                                 <Border Background="#01FFFFFF" Padding="2">
                                                                                     <materialDesign:PackIcon Kind="ChevronDown"
-                                                                                                                Width="16" Height="16"
-                                                                                                                VerticalAlignment="Center"
-                                                                                                                Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ComboBox}}"/>
+                                                                                                             Width="16" Height="16"
+                                                                                                             VerticalAlignment="Center"
+                                                                                                             Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ComboBox}}"/>
                                                                                 </Border>
                                                                             </ControlTemplate>
                                                                         </ToggleButton.Template>
@@ -888,16 +921,16 @@
 
                                                             <Popup IsOpen="{TemplateBinding IsDropDownOpen}"
                                                                    Placement="Bottom"
-                                                                    AllowsTransparency="True"
-                                                                    Focusable="False"
-                                                                    PopupAnimation="Slide">
+                                                                   AllowsTransparency="True"
+                                                                   Focusable="False"
+                                                                   PopupAnimation="Slide">
                                                                 <Border Background="White"
-                                                                BorderBrush="{DynamicResource BrushBorderLight}"
-                                                                BorderThickness="1"
-                                                                CornerRadius="10"
-                                                                Margin="0,4,0,0"
-                                                                Padding="4"
-                                                                MinWidth="{TemplateBinding ActualWidth}">
+                                                                        BorderBrush="{DynamicResource BrushBorderLight}"
+                                                                        BorderThickness="1"
+                                                                        CornerRadius="10"
+                                                                        Margin="0,4,0,0"
+                                                                        Padding="4"
+                                                                        MinWidth="{TemplateBinding ActualWidth}">
                                                                     <Border.Effect>
                                                                         <DropShadowEffect BlurRadius="10" ShadowDepth="2" Opacity="0.15"/>
                                                                     </Border.Effect>
@@ -914,8 +947,22 @@
                                                        FontSize="{StaticResource FontSizeSM}" Foreground="{DynamicResource BrushTextPrimary}" VerticalAlignment="Center"/>
 
                                             <!-- Cột 5: Hạn chót -->
-                                            <TextBlock Grid.Column="5" Text="{Binding Hanchot, StringFormat='{}{0:dd/MM/yyyy}', TargetNullValue='--/--/----'}"
-                                                       FontSize="{StaticResource FontSizeSM}" Foreground="{DynamicResource BrushTextPrimary}" VerticalAlignment="Center"/>
+                                            <TextBlock Grid.Column="5"
+                                                       Text="{Binding Hanchot, StringFormat='{}{0:dd/MM/yyyy}', TargetNullValue='--/--/----'}"
+                                                       FontSize="{StaticResource FontSizeSM}"
+                                                       VerticalAlignment="Center">
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock">
+                                                        <Setter Property="Foreground" Value="{DynamicResource BrushTextPrimary}"/>
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding IsOverdue}" Value="True">
+                                                                <Setter Property="Foreground" Value="#DC2626"/>
+                                                                <Setter Property="FontWeight" Value="Bold"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
 
                                             <!-- Cột 6: Chú thích -->
                                             <TextBlock Grid.Column="6" Text="{Binding MotaChitiet, TargetNullValue='Không có mô tả'}"
