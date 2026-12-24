@@ -94,7 +94,7 @@ namespace QuanlyCongviecNhom.ViewModels
                 });
             }
 
-            // Phân quyền Dòng 24
+            // Phân quyền Dòng 24: Cho phép Admin, Leader, Trưởng nhóm hệ thống HOẶC Trưởng nhóm trong dự án
             var currentUser = UserSession.CurrentUser;
             if (currentUser == null)
             {
@@ -102,9 +102,15 @@ namespace QuanlyCongviecNhom.ViewModels
             }
             else
             {
-                bool isAdmin = currentUser.Nhiemvu.Equals("Admin", StringComparison.OrdinalIgnoreCase);
-                bool isLeader = proj.ProjectMembers.Any(pm => pm.UserID == currentUser.UserID && pm.Vaitro == "Trưởng nhóm");
-                CanManageMembers = isAdmin || isLeader;
+                bool isSystemLeader = currentUser.Nhiemvu.Equals("Admin", StringComparison.OrdinalIgnoreCase)
+                                   || currentUser.Nhiemvu.Equals("Leader", StringComparison.OrdinalIgnoreCase)
+                                   || currentUser.Nhiemvu.Equals("Trưởng nhóm", StringComparison.OrdinalIgnoreCase);
+
+                bool isProjectLeader = proj.ProjectMembers.Any(pm =>
+                    pm.UserID == currentUser.UserID &&
+                    (pm.Vaitro == "Trưởng nhóm" || pm.Vaitro == "Leader"));
+
+                CanManageMembers = isSystemLeader || isProjectLeader;
             }
 
             // Nạp Log hoạt động (Dòng 25)

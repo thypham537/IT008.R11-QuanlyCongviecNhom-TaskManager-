@@ -19,6 +19,27 @@ namespace QuanlyCongviecNhom.ViewModels
         private readonly AppDbContext _context;
         public int CurrentProjectId { get; set; }
 
+        // Kiểm tra quyền: Admin/Leader/Trưởng nhóm hệ thống HOẶC Trưởng nhóm/Leader của dự án hiện tại
+        public new bool IsLeader
+        {
+            get
+            {
+                var user = UserSession.CurrentUser;
+                if (user == null) return true; // Cho phép test khi bỏ qua LoginWindow
+
+                var role = user.Nhiemvu ?? string.Empty;
+                bool isSystemLeader = role.Equals("Admin", StringComparison.OrdinalIgnoreCase)
+                                   || role.Equals("Leader", StringComparison.OrdinalIgnoreCase)
+                                   || role.Equals("Trưởng nhóm", StringComparison.OrdinalIgnoreCase);
+
+                if (isSystemLeader) return true;
+
+                return _context.ProjectMembers.Any(pm =>
+                    pm.ProjectID == CurrentProjectId &&
+                    pm.UserID == user.UserID &&
+                    (pm.Vaitro == "Trưởng nhóm" || pm.Vaitro == "Leader"));
+            }
+        }
         private List<TaskItem> _allTasks = new List<TaskItem>();
 
         // Danh sách hiển thị chế độ Bảng
@@ -407,6 +428,7 @@ namespace QuanlyCongviecNhom.ViewModels
 
         private void ExecuteDeleteTask(object? parameter)
         {
+            if (!IsLeader) return;
             if (parameter is TaskItem selectedTask)
             {
                 var confirm = MessageBox.Show(
