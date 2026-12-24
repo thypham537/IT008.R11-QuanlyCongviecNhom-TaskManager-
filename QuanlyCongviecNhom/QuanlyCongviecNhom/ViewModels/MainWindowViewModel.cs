@@ -69,6 +69,18 @@ namespace QuanlyCongviecNhom.ViewModels
         public ICommand NavigateProfileCommand { get; }
         public ICommand ShowUserManagementCommand { get; }
         public NotificationPanelViewModel NotificationPanel { get; } = new();
+        private bool _isDarkMode = ThemeService.IsDarkMode;
+        public bool IsDarkMode
+        {
+            get => _isDarkMode;
+            set
+            {
+                if (SetProperty(ref _isDarkMode, value))
+                {
+                    ThemeService.ApplyTheme(value);
+                }
+            }
+        }
 
         public MainWindowViewModel()
         {

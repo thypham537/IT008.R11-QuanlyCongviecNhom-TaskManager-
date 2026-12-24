@@ -16,6 +16,7 @@ namespace QuanlyCongviecNhom
     {
         public MainWindow()
         {
+            Services.ThemeService.ApplySavedTheme();
             InitializeComponent();
             var vm = new ViewModels.MainWindowViewModel();
             DataContext = vm;

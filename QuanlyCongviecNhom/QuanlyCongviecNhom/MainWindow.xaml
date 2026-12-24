@@ -12,6 +12,8 @@
         MinHeight="650" MinWidth="1000"
         WindowStartupLocation="CenterScreen"
         FontFamily="{StaticResource FontMain}"
+        Foreground="{DynamicResource BrushTextPrimary}"
+        TextElement.Foreground="{DynamicResource BrushTextPrimary}"
         Background="{DynamicResource BrushAppBackground}">
 
     <!-- Khai báo DataTemplate: Map từ ViewModel sang View tương ứng -->
@@ -117,7 +119,25 @@
 
                 <!-- 3. Thông báo deadline & Footer Profile User -->
                 <StackPanel Grid.Row="2">
-                    <!-- Thanh nút Chuông thông báo -->
+                    <!-- 3. Chế độ tối, Thông báo deadline & Footer Profile User -->
+                        <!-- Thanh nút gạt Chế độ tối (Sáng / Tối) -->
+                        <DockPanel Margin="4,0,4,8">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <materialDesign:PackIcon Kind="WeatherNight"
+                                                     Foreground="{DynamicResource BrushSidebarText}"
+                                                     Width="18" Height="18"
+                                                     VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                <TextBlock Text="Chế độ tối"
+                                       Foreground="{DynamicResource BrushSidebarText}"
+                                       FontSize="12.5" VerticalAlignment="Center"/>
+                            </StackPanel>
+
+                            <ToggleButton HorizontalAlignment="Right"
+                                      IsChecked="{Binding IsDarkMode, Mode=TwoWay}"
+                                      Style="{DynamicResource MaterialDesignSwitchToggleButton}"
+                                      ToolTip="Chuyển chế độ Sáng / Tối"/>
+                        </DockPanel>
+                        <!-- Thanh nút Chuông thông báo -->
                     <DockPanel Margin="4,0,4,10">
                         <TextBlock Text="Thông báo hạn chót" VerticalAlignment="Center"
                                    FontSize="12.5" Foreground="{DynamicResource BrushSidebarText}"/>

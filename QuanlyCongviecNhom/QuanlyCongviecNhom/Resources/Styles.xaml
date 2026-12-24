@@ -119,7 +119,7 @@
                         </Trigger>
                         <!-- Khi đang chọn mục này: Nền trắng, chữ xanh đậm -->
                         <Trigger Property="IsChecked" Value="True">
-                            <Setter TargetName="Bd" Property="Background" Value="White"/>
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource BrushSurfaceCard}"/>
                             <Setter Property="Foreground" Value="{DynamicResource BrushTextPrimary}"/>
                             <Setter Property="FontWeight" Value="SemiBold"/>
                         </Trigger>
@@ -149,7 +149,7 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsChecked" Value="True">
-                            <Setter TargetName="Bd" Property="Background" Value="White"/>
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource BrushSurfaceCard}"/>
                             <Setter Property="Foreground" Value="{DynamicResource BrushPrimary}"/>
                             <Setter Property="FontWeight" Value="SemiBold"/>
                         </Trigger>
