@@ -2,6 +2,7 @@
 using QuanlyCongviecNhom.Data;
 using QuanlyCongviecNhom.Helpers;
 using QuanlyCongviecNhom.Models;
+using QuanlyCongviecNhom.Services;
 using QuanlyCongviecNhom.Views;
 using System;
 using System.Collections.Generic;
@@ -18,6 +19,27 @@ namespace QuanlyCongviecNhom.ViewModels
         private readonly AppDbContext _context;
         public int CurrentProjectId { get; set; }
 
+        // Kiểm tra quyền: Admin/Leader/Trưởng nhóm hệ thống HOẶC Trưởng nhóm/Leader của dự án hiện tại
+        public new bool IsLeader
+        {
+            get
+            {
+                var user = UserSession.CurrentUser;
+                if (user == null) return true; // Cho phép test khi bỏ qua LoginWindow
+
+                var role = user.Nhiemvu ?? string.Empty;
+                bool isSystemLeader = role.Equals("Admin", StringComparison.OrdinalIgnoreCase)
+                                   || role.Equals("Leader", StringComparison.OrdinalIgnoreCase)
+                                   || role.Equals("Trưởng nhóm", StringComparison.OrdinalIgnoreCase);
+
+                if (isSystemLeader) return true;
+
+                return _context.ProjectMembers.Any(pm =>
+                    pm.ProjectID == CurrentProjectId &&
+                    pm.UserID == user.UserID &&
+                    (pm.Vaitro == "Trưởng nhóm" || pm.Vaitro == "Leader"));
+            }
+        }
         private List<TaskItem> _allTasks = new List<TaskItem>();
 
         // Danh sách hiển thị chế độ Bảng
@@ -151,6 +173,8 @@ namespace QuanlyCongviecNhom.ViewModels
         public ICommand EditTaskCommand { get; }
         public ICommand DeleteTaskCommand { get; }
         public ICommand ResetFilterCommand { get; }
+        public ICommand ExportExcelCommand { get; } 
+        public ICommand ExportPdfCommand { get; }
 
         public TaskBoardViewModel() : this(1) { }
 
@@ -175,6 +199,8 @@ namespace QuanlyCongviecNhom.ViewModels
             EditTaskCommand = new RelayCommand(ExecuteEditTask);
             DeleteTaskCommand = new RelayCommand(ExecuteDeleteTask);
             ResetFilterCommand = new RelayCommand(ExecuteResetFilter);
+            ExportExcelCommand = new RelayCommand(_ => ExportService.ExportTasksToExcel(ProjectName, _allTasks)); 
+            ExportPdfCommand = new RelayCommand(_ => ExportService.ExportTasksToPdf(ProjectName, _allTasks));   
 
             if (!DesignerProperties.GetIsInDesignMode(new DependencyObject()) && CurrentProjectId > 0)
             {
@@ -250,6 +276,7 @@ namespace QuanlyCongviecNhom.ViewModels
         public void LoadTasks()
         {
             _allTasks = _context.TaskItems
+                .AsNoTracking()
                 .Include(t => t.Assignee)
                 .Where(t => t.ProjectID == CurrentProjectId)
                 .OrderByDescending(t => t.Tgtaotask)
@@ -325,6 +352,7 @@ namespace QuanlyCongviecNhom.ViewModels
             {
                 taskInDb.Trangthai = task.Trangthai;
                 _context.SaveChanges();
+                _context.Entry(taskInDb).State = EntityState.Detached;
                 ApplyFilter();
                 UpdateProgress();
             }
@@ -400,6 +428,7 @@ namespace QuanlyCongviecNhom.ViewModels
 
         private void ExecuteDeleteTask(object? parameter)
         {
+            if (!IsLeader) return;
             if (parameter is TaskItem selectedTask)
             {
                 var confirm = MessageBox.Show(

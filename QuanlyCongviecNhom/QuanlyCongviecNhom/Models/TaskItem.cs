@@ -46,5 +46,12 @@ namespace QuanlyCongviecNhom.Models
 
         // ==================== NAVIGATION PROPERTIES ====================
         public ICollection<Comment> Comments { get; set; } = new List<Comment>();
+
+        // Thuộc tính tính toán cảnh báo quá hạn (không tạo cột trong DB)
+        [NotMapped]
+        public bool IsOverdue =>
+            Hanchot.HasValue &&
+            Hanchot.Value.Date < DateTime.Today &&
+            Trangthai != "Hoàn thành";
     }
 }

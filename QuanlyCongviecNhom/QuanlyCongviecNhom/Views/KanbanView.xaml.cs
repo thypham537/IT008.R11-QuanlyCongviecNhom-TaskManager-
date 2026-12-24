@@ -17,7 +17,7 @@ namespace QuanlyCongviecNhom.Views
         public KanbanView()
         {
             InitializeComponent();
-            
+
         }
 
         private void CboRowStatus_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -120,6 +120,12 @@ namespace QuanlyCongviecNhom.Views
                 source = VisualTreeHelper.GetParent(source);
             }
             return false;
+        }
+
+        private void ComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+
+
 
         }
     }

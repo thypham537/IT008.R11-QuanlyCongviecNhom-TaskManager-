@@ -1,12 +1,13 @@
-﻿using System;
+﻿using QuanlyCongviecNhom.Data;
+using QuanlyCongviecNhom.Helpers;
+using QuanlyCongviecNhom.Models;
+using QuanlyCongviecNhom.Services;
+using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
 using System.Windows;
 using System.Windows.Input;
-using QuanlyCongviecNhom.Data;
-using QuanlyCongviecNhom.Helpers;
-using QuanlyCongviecNhom.Models;
 
 namespace QuanlyCongviecNhom.ViewModels
 {
@@ -53,7 +54,8 @@ namespace QuanlyCongviecNhom.ViewModels
         public ICommand SaveRoleCommand { get; }
         public ICommand DeleteUserCommand { get; }
         public ICommand SearchCommand { get; }
-
+        public ICommand BackupCommand { get; } = new RelayCommand(_ => BackupService.BackupDatabase());
+        public ICommand RestoreCommand { get; } = new RelayCommand(_ => BackupService.RestoreDatabase());
         public UserManagementViewModel()
         {
             SearchCommand = new RelayCommand(_ => ApplyFilter());

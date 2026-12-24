@@ -12,7 +12,8 @@ namespace QuanlyCongviecNhom.Services
             get
             {
                 var role = CurrentUser?.Nhiemvu?.Trim();
-                return string.Equals(role, "Leader", StringComparison.OrdinalIgnoreCase)
+                return string.Equals(role, "Admin", StringComparison.OrdinalIgnoreCase)
+                    || string.Equals(role, "Leader", StringComparison.OrdinalIgnoreCase)
                     || string.Equals(role, "Trưởng nhóm", StringComparison.OrdinalIgnoreCase);
             }
         }

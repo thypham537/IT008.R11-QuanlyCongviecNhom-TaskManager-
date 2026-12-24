@@ -121,6 +121,7 @@ namespace QuanlyCongviecNhom.ViewModels
 
         private void ExecuteCreateProject()
         {
+            if (!IsLeader) return;
             var editVm = new ProjectEditViewModel(null);
             var dialog = new ProjectEditWindow { DataContext = editVm };
             editVm.CloseAction = result => { dialog.DialogResult = result; dialog.Close(); };
@@ -131,6 +132,7 @@ namespace QuanlyCongviecNhom.ViewModels
 
         private void ExecuteEditProject(ProjectItemViewModel? item)
         {
+            if (!IsLeader) return;
             if (item == null) return;
             var editVm = new ProjectEditViewModel(item.Model);
             var dialog = new ProjectEditWindow { DataContext = editVm };
