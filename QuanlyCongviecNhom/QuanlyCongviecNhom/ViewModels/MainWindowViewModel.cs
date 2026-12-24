@@ -4,6 +4,9 @@ using QuanlyCongviecNhom.Services;
 using System.Linq;
 using System.Windows;
 using System.Windows.Input;
+using System;
+using System.Collections.Generic;
+using System.Text;
 
 namespace QuanlyCongviecNhom.ViewModels
 {
@@ -27,6 +30,7 @@ namespace QuanlyCongviecNhom.ViewModels
                     OnPropertyChanged(nameof(UserAvatarLetter));
                     OnPropertyChanged(nameof(IsLeader));
                     // Tự động đồng bộ nút đang sáng trên Sidebar theo CurrentView
+
                     OnPropertyChanged(nameof(IsProjectsSelected));
                     OnPropertyChanged(nameof(IsTaskBoardSelected));
                     OnPropertyChanged(nameof(IsCalendarSelected));
@@ -34,6 +38,7 @@ namespace QuanlyCongviecNhom.ViewModels
                 }
             }
         }
+
 
         // Các property điều khiển trạng thái sáng của menu Sidebar
         public bool IsProjectsSelected
@@ -68,7 +73,7 @@ namespace QuanlyCongviecNhom.ViewModels
         public string CurrentUserName => UserSession.CurrentUser?.HovaTen ?? "Tên của tài khoản";
         public string CurrentUserRole => UserSession.CurrentUser?.Nhiemvu ?? "Thành viên";
         public string UserAvatarLetter => string.IsNullOrEmpty(CurrentUserName) ? "U" : CurrentUserName.Substring(0, 1).ToUpper();
-        public bool IsLeader => CurrentUserRole == "Leader" || CurrentUserRole == "Trưởng nhóm" || CurrentUserRole == "Admin";
+        public new bool IsLeader => CurrentUserRole == "Leader" || CurrentUserRole == "Trưởng nhóm" || CurrentUserRole == "Admin";
 
         public ICommand NavigateProjectsCommand { get; }
         public ICommand NavigateTaskBoardCommand { get; }
@@ -77,6 +82,19 @@ namespace QuanlyCongviecNhom.ViewModels
         public ICommand LogoutCommand { get; }
         public ICommand NavigateProfileCommand { get; }
         public ICommand ShowUserManagementCommand { get; }
+        public NotificationPanelViewModel NotificationPanel { get; } = new();
+        private bool _isDarkMode = ThemeService.IsDarkMode;
+        public bool IsDarkMode
+        {
+            get => _isDarkMode;
+            set
+            {
+                if (SetProperty(ref _isDarkMode, value))
+                {
+                    ThemeService.ApplyTheme(value);
+                }
+            }
+        }
 
         public MainWindowViewModel()
         {
@@ -87,14 +105,20 @@ namespace QuanlyCongviecNhom.ViewModels
             NavigateProfileCommand = new RelayCommand(_ => { IsSidebarVisible = false; CurrentView = new ProfileViewModel(); });
             LogoutCommand = new RelayCommand(_ => ExecuteLogout());
 
+
             ShowUserManagementCommand = new RelayCommand(_ =>
             {
                 if (IsLeader)
+                {
+                    IsSidebarVisible = true;
                     CurrentView = new UserManagementViewModel();
+                }
             });
 
             // Mặc định khi mở app sẽ vào màn hình Danh sách Project đầu tiên
             OpenProjectList();
+
+            NotificationPanel.Start();
         }
 
         private void ExecuteLogout()
@@ -105,6 +129,8 @@ namespace QuanlyCongviecNhom.ViewModels
                 MessageBoxButton.YesNo,
                 MessageBoxImage.Question);
             if (result != MessageBoxResult.Yes) return;
+
+            NotificationPanel.Stop();
             UserSession.Clear();
             var loginWindow = new Views.LoginWindow();
             loginWindow.Show();
@@ -141,7 +167,6 @@ namespace QuanlyCongviecNhom.ViewModels
             try
             {
                 using var db = new AppDbContext();
-                // Ưu tiên dự án vừa xem gần nhất; nếu chưa xem thì lấy dự án mới nhất đang có trong DB
                 if (_lastProjectId.HasValue && db.Projects.Any(p => p.ProjectID == _lastProjectId.Value))
                 {
                     targetProjectId = _lastProjectId.Value;
