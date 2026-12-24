@@ -33,7 +33,7 @@
 
             <!-- Cột trái: Biểu đồ cột số task theo thành viên -->
             <Border Grid.Column="0"
-                    Background="White"
+                    Background="{DynamicResource BrushSurfaceCard}"
                     BorderBrush="{DynamicResource BrushBorderLight}"
                     BorderThickness="1"
                     CornerRadius="16"
@@ -59,6 +59,7 @@
                                         Series="{Binding Series}"
                                         XAxes="{Binding XAxes}"
                                         YAxes="{Binding YAxes}"
+                                        LegendTextPaint="{Binding LegendTextPaint}"
                                         LegendPosition="Top"
                                         TooltipPosition="Top"/>
                 </Grid>
@@ -66,7 +67,7 @@
 
             <!-- Cột phải: Biểu đồ tròn tiến độ dự án -->
             <Border Grid.Column="2"
-                    Background="White"
+                    Background="{DynamicResource BrushSurfaceCard}"
                     BorderBrush="{DynamicResource BrushBorderLight}"
                     BorderThickness="1"
                     CornerRadius="16"
@@ -90,6 +91,7 @@
 
                     <lvc:PieChart Grid.Row="1"
                                   Series="{Binding PieSeries}"
+                                  LegendTextPaint="{Binding LegendTextPaint}"
                                   LegendPosition="Bottom"/>
                 </Grid>
             </Border>

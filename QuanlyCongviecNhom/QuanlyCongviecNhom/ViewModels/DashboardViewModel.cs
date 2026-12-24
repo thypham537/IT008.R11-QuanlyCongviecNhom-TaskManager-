@@ -3,6 +3,7 @@ using LiveChartsCore.SkiaSharpView;
 using LiveChartsCore.SkiaSharpView.Painting;
 using Microsoft.EntityFrameworkCore;
 using QuanlyCongviecNhom.Data;
+using QuanlyCongviecNhom.Services;
 using SkiaSharp;
 using System.Linq;
 
@@ -38,6 +39,13 @@ namespace QuanlyCongviecNhom.ViewModels
             set => SetProperty(ref _yAxes, value);
         }
 
+        private SolidColorPaint _legendTextPaint = new SolidColorPaint(SKColor.Parse("#334155"));
+        public SolidColorPaint LegendTextPaint
+        {
+            get => _legendTextPaint;
+            set => SetProperty(ref _legendTextPaint, value);
+        }
+
         public DashboardViewModel()
         {
             LoadChartData();
@@ -45,6 +53,15 @@ namespace QuanlyCongviecNhom.ViewModels
 
         public void LoadChartData()
         {
+            bool isDark = ThemeService.IsDarkMode;
+
+            // Màu chữ & đường kẻ tự động theo Light / Dark Mode
+            var primaryTextColor = isDark ? SKColor.Parse("#E2E8F0") : SKColor.Parse("#334155");
+            var secondaryTextColor = isDark ? SKColor.Parse("#94A3B8") : SKColor.Parse("#64748B");
+            var separatorColor = isDark ? SKColor.Parse("#334155") : SKColor.Parse("#E2E8F0");
+
+            LegendTextPaint = new SolidColorPaint(primaryTextColor);
+
             using var db = new AppDbContext();
 
             var tasks = db.TaskItems
@@ -84,7 +101,7 @@ namespace QuanlyCongviecNhom.ViewModels
                 new Axis
                 {
                     Labels = labels,
-                    LabelsPaint = new SolidColorPaint(SKColor.Parse("#334155")),
+                    LabelsPaint = new SolidColorPaint(primaryTextColor),
                     TextSize = 13,
                     SeparatorsPaint = null
                 }
@@ -95,11 +112,11 @@ namespace QuanlyCongviecNhom.ViewModels
                 new Axis
                 {
                     Name = "Số lượng công việc",
-                    NamePaint = new SolidColorPaint(SKColor.Parse("#64748B")),
-                    LabelsPaint = new SolidColorPaint(SKColor.Parse("#64748B")),
+                    NamePaint = new SolidColorPaint(secondaryTextColor),
+                    LabelsPaint = new SolidColorPaint(secondaryTextColor),
                     MinLimit = 0,
                     MinStep = 1,
-                    SeparatorsPaint = new SolidColorPaint(SKColor.Parse("#E2E8F0"))
+                    SeparatorsPaint = new SolidColorPaint(separatorColor)
                 }
             };
 

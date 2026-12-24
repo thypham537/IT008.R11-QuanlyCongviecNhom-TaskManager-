@@ -20,11 +20,11 @@
                     PreviewMouseLeftButtonUp="TaskCard_PreviewMouseLeftButtonUp">
                 <Border.Style>
                     <Style TargetType="Border">
-                        <Setter Property="Background" Value="White"/>
+                        <Setter Property="Background" Value="{DynamicResource BrushSurfaceCard}"/>
                         <Setter Property="BorderBrush" Value="{DynamicResource BrushBorderLight}"/>
                         <Style.Triggers>
                             <DataTrigger Binding="{Binding IsOverdue}" Value="True">
-                                <Setter Property="Background" Value="#FEF2F2"/>
+                                <Setter Property="Background" Value="{DynamicResource BrushPriorityUrgentBg}"/>
                                 <Setter Property="BorderBrush" Value="#EF4444"/>
                             </DataTrigger>
                         </Style.Triggers>
@@ -157,11 +157,12 @@
                                       ItemsSource="{Binding DataContext.StatusOptions, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                       SelectedItem="{Binding Trangthai, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                       SelectionChanged="CboRowStatus_SelectionChanged"
+                                      Foreground="{DynamicResource BrushTextPrimary}"
                                       FontSize="11" FontWeight="SemiBold" Cursor="Hand">
                                 <ComboBox.Template>
                                     <ControlTemplate TargetType="ComboBox">
                                         <Grid>
-                                            <Border Background="#F1F5F9" CornerRadius="6" Padding="8,3,4,3">
+                                            <Border Background="{DynamicResource BrushInputBg}" CornerRadius="6" Padding="8,3,4,3">
                                                 <Grid>
                                                     <Grid.ColumnDefinitions>
                                                         <ColumnDefinition Width="*"/>
@@ -195,7 +196,7 @@
                                             </Border>
 
                                             <Popup IsOpen="{TemplateBinding IsDropDownOpen}" Placement="Bottom" AllowsTransparency="True" Focusable="False">
-                                                <Border Background="White" BorderBrush="{DynamicResource BrushBorderLight}" BorderThickness="1"
+                                                <Border Background="{DynamicResource BrushSurfaceCard}" BorderBrush="{DynamicResource BrushBorderLight}" BorderThickness="1"
                                                         CornerRadius="8" Margin="0,2,0,0" Padding="4" MinWidth="{TemplateBinding ActualWidth}">
                                                     <ItemsPresenter/>
                                                 </Border>
@@ -320,7 +321,7 @@
 
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
                     <!-- Bộ chuyển chế độ xem Kanban / Bảng -->
-                    <Border Background="White" BorderBrush="{DynamicResource BrushBorderLight}" BorderThickness="1"
+                    <Border Background="{DynamicResource BrushTabContainerBg}" BorderBrush="{DynamicResource BrushBorderLight}" BorderThickness="1"
                             CornerRadius="12" Padding="4" Margin="0,0,12,0">
                         <StackPanel Orientation="Horizontal">
                             <RadioButton Content="Bảng Kanban"
@@ -374,7 +375,7 @@
                             </RadioButton>
                         </StackPanel>
                     </Border>
-                   
+
                     <Button Style="{StaticResource PrimaryButtonStyle}"
                             VerticalAlignment="Center"
                             Command="{Binding AddTaskCommand}"
@@ -399,7 +400,7 @@
                     </Grid.ColumnDefinitions>
 
                     <!-- 1. Tìm kiếm từ khóa -->
-                    <Border Grid.Column="0" Background="White" BorderBrush="{DynamicResource BrushBorderLight}" BorderThickness="1"
+                    <Border Grid.Column="0" Background="{DynamicResource BrushInputBg}" BorderBrush="{DynamicResource BrushBorderLight}" BorderThickness="1"
                             CornerRadius="12" Padding="12,6" Margin="0,0,12,0">
                         <Grid>
                             <Grid.ColumnDefinitions>
@@ -411,6 +412,7 @@
                                                      VerticalAlignment="Center" Margin="0,0,8,0"/>
                             <TextBox Grid.Column="1"
                                      Text="{Binding SearchKeyword, UpdateSourceTrigger=PropertyChanged}"
+                                     Foreground="{DynamicResource BrushTextPrimary}"
                                      materialDesign:HintAssist.Hint="Tìm theo tên hoặc chú thích..."
                                      materialDesign:TextFieldAssist.UnderlineBrush="Transparent"
                                      materialDesign:TextFieldAssist.HasClearButton="True"
@@ -431,7 +433,7 @@
                                 <Setter Property="BorderBrush" Value="Transparent"/>
                                 <Style.Triggers>
                                     <DataTrigger Binding="{Binding SelectedAssigneeFilter}" Value="Tất cả người làm">
-                                        <Setter Property="Background" Value="White"/>
+                                        <Setter Property="Background" Value="{DynamicResource BrushInputBg}"/>
                                         <Setter Property="Foreground" Value="{DynamicResource BrushTextPrimary}"/>
                                         <Setter Property="BorderBrush" Value="{DynamicResource BrushBorderLight}"/>
                                     </DataTrigger>
@@ -468,7 +470,7 @@
                                         </Grid>
                                     </Border>
                                     <Popup IsOpen="{TemplateBinding IsDropDownOpen}" Placement="Bottom" AllowsTransparency="True" Focusable="False" PopupAnimation="Slide">
-                                        <Border Background="White" BorderBrush="{DynamicResource BrushBorderLight}" BorderThickness="1"
+                                        <Border Background="{DynamicResource BrushSurfaceCard}" BorderBrush="{DynamicResource BrushBorderLight}" BorderThickness="1"
                                                 CornerRadius="12" Margin="0,4,0,0" Padding="4" MinWidth="{TemplateBinding ActualWidth}">
                                             <Border.Effect>
                                                 <DropShadowEffect BlurRadius="10" ShadowDepth="2" Opacity="0.15"/>
@@ -488,7 +490,7 @@
                               FontWeight="SemiBold" FontSize="{StaticResource FontSizeSM}">
                         <ComboBox.Style>
                             <Style TargetType="ComboBox">
-                                <Setter Property="Background" Value="White"/>
+                                <Setter Property="Background" Value="{DynamicResource BrushInputBg}"/>
                                 <Setter Property="Foreground" Value="{DynamicResource BrushTextPrimary}"/>
                                 <Setter Property="BorderBrush" Value="{DynamicResource BrushBorderLight}"/>
                                 <Style.Triggers>
@@ -545,7 +547,7 @@
                                         </Grid>
                                     </Border>
                                     <Popup IsOpen="{TemplateBinding IsDropDownOpen}" Placement="Bottom" AllowsTransparency="True" Focusable="False" PopupAnimation="Slide">
-                                        <Border Background="White" BorderBrush="{DynamicResource BrushBorderLight}" BorderThickness="1"
+                                        <Border Background="{DynamicResource BrushSurfaceCard}" BorderBrush="{DynamicResource BrushBorderLight}" BorderThickness="1"
                                                 CornerRadius="12" Margin="0,4,0,0" Padding="4" MinWidth="{TemplateBinding ActualWidth}">
                                             <Border.Effect>
                                                 <DropShadowEffect BlurRadius="10" ShadowDepth="2" Opacity="0.15"/>
@@ -565,7 +567,7 @@
                               FontWeight="SemiBold" FontSize="{StaticResource FontSizeSM}">
                         <ComboBox.Style>
                             <Style TargetType="ComboBox">
-                                <Setter Property="Background" Value="White"/>
+                                <Setter Property="Background" Value="{DynamicResource BrushInputBg}"/>
                                 <Setter Property="Foreground" Value="{DynamicResource BrushTextPrimary}"/>
                                 <Setter Property="BorderBrush" Value="{DynamicResource BrushBorderLight}"/>
                                 <Style.Triggers>
@@ -617,7 +619,7 @@
                                         </Grid>
                                     </Border>
                                     <Popup IsOpen="{TemplateBinding IsDropDownOpen}" Placement="Bottom" AllowsTransparency="True" Focusable="False" PopupAnimation="Slide">
-                                        <Border Background="White" BorderBrush="{DynamicResource BrushBorderLight}" BorderThickness="1"
+                                        <Border Background="{DynamicResource BrushSurfaceCard}" BorderBrush="{DynamicResource BrushBorderLight}" BorderThickness="1"
                                                 CornerRadius="12" Margin="0,4,0,0" Padding="4" MinWidth="{TemplateBinding ActualWidth}">
                                             <Border.Effect>
                                                 <DropShadowEffect BlurRadius="10" ShadowDepth="2" Opacity="0.15"/>
@@ -634,7 +636,7 @@
                     <Button Grid.Column="4" Command="{Binding ResetFilterCommand}" Cursor="Hand">
                         <Button.Template>
                             <ControlTemplate TargetType="Button">
-                                <Border Background="White" BorderBrush="{DynamicResource BrushPrimary}" BorderThickness="1"
+                                <Border Background="{DynamicResource BrushSurfaceCard}" BorderBrush="{DynamicResource BrushPrimary}" BorderThickness="1"
                                         CornerRadius="12" Padding="14,8">
                                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                         <materialDesign:PackIcon Kind="FilterOffOutline" Width="16" Height="16"
@@ -662,7 +664,7 @@
 
                 <!-- CỘT 1: CẦN LÀM -->
                 <Border Grid.Column="0"
-                        Background="#F8FAFC"
+                        Background="{DynamicResource BrushInputBg}"
                         BorderBrush="{DynamicResource BrushBorderLight}"
                         BorderThickness="1"
                         CornerRadius="16"
@@ -692,7 +694,7 @@
 
                 <!-- CỘT 2: ĐANG LÀM -->
                 <Border Grid.Column="2"
-                        Background="#F8FAFC"
+                        Background="{DynamicResource BrushInputBg}"
                         BorderBrush="{DynamicResource BrushBorderLight}"
                         BorderThickness="1"
                         CornerRadius="16"
@@ -722,7 +724,7 @@
 
                 <!-- CỘT 3: HOÀN THÀNH -->
                 <Border Grid.Column="4"
-                        Background="#F8FAFC"
+                        Background="{DynamicResource BrushInputBg}"
                         BorderBrush="{DynamicResource BrushBorderLight}"
                         BorderThickness="1"
                         CornerRadius="16"
@@ -925,7 +927,7 @@
                                                                    AllowsTransparency="True"
                                                                    Focusable="False"
                                                                    PopupAnimation="Slide">
-                                                                <Border Background="White"
+                                                                <Border Background="{DynamicResource BrushSurfaceCard}"
                                                                         BorderBrush="{DynamicResource BrushBorderLight}"
                                                                         BorderThickness="1"
                                                                         CornerRadius="10"
@@ -1002,7 +1004,7 @@
                Foreground="{DynamicResource BrushTextMuted}"
                VerticalAlignment="Center"/>
 
-                <Border Background="White"
+                <Border Background="{DynamicResource BrushSurfaceCard}"
             BorderBrush="{DynamicResource BrushBorderLight}"
             BorderThickness="1"
             CornerRadius="12"

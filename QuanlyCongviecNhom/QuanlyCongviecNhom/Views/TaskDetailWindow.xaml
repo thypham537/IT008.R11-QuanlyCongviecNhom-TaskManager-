@@ -9,7 +9,9 @@
         AllowsTransparency="True"
         Background="Transparent"
         ResizeMode="NoResize"
-        FontFamily="{StaticResource FontMain}">
+        FontFamily="{StaticResource FontMain}"
+        Foreground="{DynamicResource BrushTextPrimary}"
+        TextElement.Foreground="{DynamicResource BrushTextPrimary}">
 
     <Window.Resources>
         <!-- Template bo góc chung cho ComboBox -->
@@ -88,6 +90,8 @@
             <Setter Property="HorizontalAlignment" Value="Stretch"/>
             <Setter Property="FontSize" Value="{StaticResource FontSizeBody}"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Background" Value="{DynamicResource BrushInputBg}"/>
+            <Setter Property="Foreground" Value="{DynamicResource BrushTextPrimary}"/>
             <Setter Property="BorderThickness" Value="0"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="Template" Value="{StaticResource PillComboBoxTemplate}"/>
@@ -160,6 +164,11 @@
                 </Trigger>
             </Style.Triggers>
         </Style>
+
+        <Style TargetType="ComboBoxItem">
+            <Setter Property="Foreground" Value="{DynamicResource BrushTextPrimary}"/>
+            <Setter Property="Padding" Value="10,6"/>
+        </Style>
     </Window.Resources>
 
     <!-- Khung Card trắng bo góc 16px + Đổ bóng -->
@@ -223,7 +232,7 @@
                               ItemsSource="{Binding ProjectMembers}"
                               SelectedItem="{Binding SelectedAssignee}"
                               DisplayMemberPath="HovaTen">
-                        
+
                     </ComboBox>
                 </StackPanel>
 
@@ -262,7 +271,7 @@
                     <ComboBox x:Name="CboStatus" Style="{StaticResource FormStatusComboBoxStyle}" SelectedIndex="0"
                               ItemsSource="{Binding Statuses}"
                               SelectedItem="{Binding SelectedStatus}">
-                        
+
                     </ComboBox>
                 </StackPanel>
             </Grid>
@@ -281,7 +290,7 @@
                          Text="{Binding Description, UpdateSourceTrigger=PropertyChanged}"/>
                 <!-- ================= KHU VỰC BÌNH LUẬN TRONG TASK ================= -->
                 <Border x:Name="CommentSection" Margin="0,16,0,0" Padding="14"
-Background="#F8FAFC" BorderBrush="{DynamicResource BrushBorderLight}" BorderThickness="1" CornerRadius="12">
+                        Background="{DynamicResource BrushInputBg}" BorderBrush="{DynamicResource BrushBorderLight}" BorderThickness="1" CornerRadius="12">
                     <Border.Style>
                         <Style TargetType="Border">
                             <Setter Property="Visibility" Value="Collapsed"/>
@@ -305,7 +314,7 @@ Background="#F8FAFC" BorderBrush="{DynamicResource BrushBorderLight}" BorderThic
                             <ItemsControl x:Name="IcComments">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>
-                                        <Border Background="White" CornerRadius="10" Padding="10,8" Margin="0,0,0,6"
+                                        <Border Background="{DynamicResource BrushSurfaceCard}" CornerRadius="10" Padding="10,8" Margin="0,0,0,6"
                         BorderBrush="{DynamicResource BrushBorderLight}" BorderThickness="1">
                                             <StackPanel>
                                                 <DockPanel Margin="0,0,0,4">
@@ -333,9 +342,10 @@ Background="#F8FAFC" BorderBrush="{DynamicResource BrushBorderLight}" BorderThic
                             </Grid.ColumnDefinitions>
 
                             <TextBox x:Name="TxtNewComment" Grid.Column="0"
-             materialDesign:HintAssist.Hint="Viết bình luận cho công việc này..."
-             Style="{StaticResource MaterialDesignOutlinedTextBox}"
-             Padding="10,8" FontSize="{StaticResource FontSizeSM}" Margin="0,0,8,0"/>
+                                     Foreground="{DynamicResource BrushTextPrimary}"
+                                     materialDesign:HintAssist.Hint="Viết bình luận cho công việc này..."
+                                     Style="{StaticResource MaterialDesignOutlinedTextBox}"
+                                     Padding="10,8" FontSize="{StaticResource FontSizeSM}" Margin="0,0,8,0"/>
 
                             <Button Grid.Column="1" Click="BtnSendComment_Click"
             Style="{StaticResource PrimaryButtonStyle}" Padding="14,8" Cursor="Hand">
@@ -348,7 +358,7 @@ Background="#F8FAFC" BorderBrush="{DynamicResource BrushBorderLight}" BorderThic
                     </StackPanel>
                 </Border>
             </StackPanel>
-            
+
             <!-- ================= NÚT HỦY & LƯU ================= -->
             <StackPanel Grid.Row="5" Orientation="Horizontal" HorizontalAlignment="Right">
                 <Button Content="Hủy"
@@ -361,7 +371,7 @@ Background="#F8FAFC" BorderBrush="{DynamicResource BrushBorderLight}" BorderThic
                         Command="{Binding SaveCommand}"/>
             </StackPanel>
 
-            
+
         </Grid>
     </Border>
 </Window>
